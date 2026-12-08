@@ -67,7 +67,6 @@ options:
     generate-test: true
     package-details:
       name: "@azure/provisioning-containerregistry"
-    api-version: "2025-11-01"
     resource-overrides:
       - resourceType: "Microsoft.ContainerRegistry/registries"
         namingRules:

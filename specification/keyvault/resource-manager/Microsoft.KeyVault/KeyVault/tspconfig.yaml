@@ -62,7 +62,6 @@ options:
     generate-test: true
     package-details:
       name: "@azure/provisioning-keyvault"
-    api-version: "2026-02-01"
     resource-overrides:
       - resourceType: "Microsoft.KeyVault/vaults"
         className: "KeyVault"

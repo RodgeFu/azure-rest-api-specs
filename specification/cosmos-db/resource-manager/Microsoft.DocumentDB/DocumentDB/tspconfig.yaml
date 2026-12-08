@@ -70,7 +70,6 @@ options:
     package-details:
       name: "@azure/provisioning-cosmosdb"
       description: "Azure Provisioning constructs for cosmosdb"
-    api-version: "2026-03-15"
 linter:
   extends:
     - "@azure-tools/typespec-azure-rulesets/resource-manager"
