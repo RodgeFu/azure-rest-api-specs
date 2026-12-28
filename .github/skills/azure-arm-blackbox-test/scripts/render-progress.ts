@@ -57,9 +57,8 @@ export function writeProgressDashboard(
   options: { status?: string; capturedAt?: Date } = {},
 ): string {
   const capturedAt = options.capturedAt ?? new Date();
-  const seconds = Math.floor(
-    Math.max(0, capturedAt.getTime() - Date.parse(ledger.createdAt)) / 1000,
-  );
+  const startedAt = Date.parse(ledger.createdAt);
+  const seconds = Math.floor(Math.max(0, capturedAt.getTime() - startedAt) / 1000);
   const elapsed = Number.isFinite(seconds)
     ? `${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m ${seconds % 60}s`
     : "Not recorded";
@@ -94,7 +93,7 @@ export function writeProgressDashboard(
       <div class="metadata">
         <p>Run <code>${escapeHtml(ledger.runId ?? "Not recorded")}</code> · API <code>${escapeHtml(ledger.apiVersion)}</code></p>
         <p><strong>Snapshot captured:</strong> <time datetime="${captured}">${captured.slice(0, 19).replace("T", " ")} UTC</time></p>
-        <p><strong>Elapsed since run start:</strong> ${elapsed}</p>
+        <p><strong>Elapsed since run start:</strong> <span id="run-elapsed">${elapsed}</span></p>
       </div>
       <p class="refresh">This page reloads every minute while visible to show the latest saved progress or final results.</p>
       <p class="refresh">${escapeHtml(options.status ?? "Ready for test commands.")}</p>
@@ -106,6 +105,20 @@ export function writeProgressDashboard(
       <dl>${counts.map(({ label, tone, count }) => `<div class="${tone}"><dt>${label}</dt><dd>${count}</dd></div>`).join("")}</dl>
       <p class="note"><strong>Pending</strong> means no HTTP exchange was recorded for those operations as of this snapshot. They may be waiting or underway. <strong>Skipped</strong> means explicitly marked not to run.</p>
     </article></main>
+    ${
+      Number.isFinite(startedAt)
+        ? `<script id="dashboard-elapsed-timer">
+      const elapsed = document.getElementById("run-elapsed");
+      const updateElapsed = () => {
+        const seconds = Math.floor(Math.max(0, Date.now() - ${startedAt}) / 1000);
+        elapsed.textContent =
+          Math.floor(seconds / 3600) + "h " + Math.floor(seconds / 60) % 60 + "m " + seconds % 60 + "s";
+      };
+      updateElapsed();
+      setInterval(updateElapsed, 1000);
+    </script>`
+        : ""
+    }
     ${DASHBOARD_AUTO_REFRESH}
   </body>
 </html>

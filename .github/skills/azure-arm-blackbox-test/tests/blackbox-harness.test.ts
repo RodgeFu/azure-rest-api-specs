@@ -1415,6 +1415,25 @@ interface DeletedStores {
     const initialProgress = fs.readFileSync(progressFile, "utf8");
     expect(initialProgress).toContain("Run in progress");
     expect(initialProgress).toContain(`<strong>0 of ${nextLedger.executionOrder.length}</strong>`);
+    const elapsedScript = /<script id="dashboard-elapsed-timer">([\s\S]*?)<\/script>/.exec(
+      initialProgress,
+    )?.[1];
+    if (!elapsedScript) throw new Error("Progress dashboard is missing its elapsed timer.");
+    const elapsed = { textContent: "" };
+    const startedAt = Date.parse(nextLedger.createdAt);
+    let now = startedAt + 59_000;
+    const scheduleElapsed = vi.fn<(tick: () => void, delay: number) => void>();
+    runInNewContext(elapsedScript, {
+      document: { getElementById: (id: string) => (id === "run-elapsed" ? elapsed : null) },
+      Date: { now: () => now },
+      setInterval: scheduleElapsed,
+    });
+    expect(elapsed.textContent).toBe("0h 0m 59s");
+    expect(scheduleElapsed).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 1_000);
+    now = startedAt + 62_000;
+    scheduleElapsed.mock.calls[0][0]();
+    expect(elapsed.textContent).toBe("0h 1m 2s");
+    expect(finalProgress).not.toContain("dashboard-elapsed-timer");
     for (const html of [initialProgress, finalProgress]) {
       const refreshScript = /<script id="dashboard-auto-refresh">([\s\S]*?)<\/script>/.exec(
         html,
