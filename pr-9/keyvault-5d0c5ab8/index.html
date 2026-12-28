@@ -1,0 +1,4340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARM TypeSpec Blackbox Coverage Report</title>
+    <style>:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #0284c7;
+  --primary-dark: #0369a1;
+  --primary-soft: #e0f2fe;
+  --success: #15803d;
+  --success-bg: #dcfce7;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --purple: #6d28d9;
+  --purple-bg: #ede9fe;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.45;
+}
+
+a {
+  color: var(--primary-dark);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.topbar {
+  background: linear-gradient(90deg, #0f172a 0%, #1e293b 65%, #0369a1 100%);
+  color: #ffffff;
+  border-bottom: 1px solid #1e293b;
+}
+
+.topbar-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-badge {
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: #bae6fd;
+}
+
+.auth-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.user-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+
+.canary-pill {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-family: Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 22px 24px 56px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary.active {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-color: var(--primary);
+}
+
+.btn-ghost-dark {
+  background: var(--surface-subtle);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.btn-sm {
+  font-size: 11.5px;
+  padding: 4px 10px;
+}
+
+.op-link-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--primary-dark);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.op-link-btn:hover {
+  text-decoration: underline;
+}
+
+.op-link-btn:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.loading-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px 28px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  margin-top: 24px;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.section-block {
+  margin-bottom: 22px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin: 2px 0 0;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 14px;
+}
+
+.service-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.service-card:hover {
+  border-color: #7dd3fc;
+}
+
+.service-card.selected {
+  border-color: var(--primary);
+  background: #f8fdff;
+}
+
+.service-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.service-card-top > :first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.service-ns {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.tag-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.version-tag {
+  background: var(--purple-bg);
+  color: var(--purple);
+  font-family: Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.service-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.service-card .service-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 250px));
+  align-items: stretch;
+}
+
+.service-card .mini-metric {
+  border: 1px solid #dce8f1;
+  background: linear-gradient(145deg, #ffffff, #f3f8fc);
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.service-card .mini-metric-label {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.metric-counts {
+  display: grid;
+  gap: 0;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.metric-counts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+}
+
+.metric-counts > div + div {
+  border-top: 1px solid #e6eef5;
+}
+
+.metric-counts dt {
+  color: #475569;
+}
+
+.metric-counts dd {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: 6px;
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #0c4a6e;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.metric-share {
+  min-width: 8ch;
+  color: #475569;
+  font-weight: 400;
+}
+
+.metric-count {
+  min-width: 3ch;
+  border: 0;
+  padding-inline: 5px;
+  border-radius: 6px;
+  font: inherit;
+  text-align: inherit;
+  color: var(--metric-ink, var(--muted));
+  background: var(--metric-tint, var(--surface-subtle));
+  cursor: pointer;
+}
+
+.metric-counts [data-metric-tab] {
+  cursor: pointer;
+}
+
+.metric-counts [data-metric-tab]:hover dt,
+.metric-count:hover {
+  text-decoration: underline;
+}
+
+.metric-count:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.metric-counts [data-metric-tone="total"],
+.metric-counts [data-metric-tone="info"] {
+  --metric-ink: var(--primary-dark);
+  --metric-tint: var(--primary-soft);
+}
+
+.metric-counts [data-metric-tone="success"] {
+  --metric-ink: var(--success);
+  --metric-tint: var(--success-bg);
+}
+
+.metric-counts [data-metric-tone="danger"] {
+  --metric-ink: var(--danger);
+  --metric-tint: var(--danger-bg);
+}
+
+.metric-counts [data-metric-tone="warning"] {
+  --metric-ink: var(--warn);
+  --metric-tint: var(--warn-bg);
+}
+
+.mini-metric {
+  background: var(--surface-subtle);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.mini-metric-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.mini-metric-val {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.mini-metric-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.service-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.progress-track {
+  height: 7px;
+  background: var(--surface-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+.progress-fill.green {
+  background: #16a34a;
+}
+
+.tabs-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-color: #bae6fd;
+}
+
+.tab-count {
+  background: rgba(15, 23, 42, 0.08);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  margin-left: 4px;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.input,
+.select {
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 13px;
+  background: #ffffff;
+  color: var(--text);
+}
+
+.input {
+  min-width: 230px;
+}
+
+.tab-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0 0 var(--radius) var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+#operationsViewport {
+  scrollbar-color: var(--muted) var(--surface-subtle);
+}
+
+#operationsViewport:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.data-table th {
+  background: var(--surface-subtle);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.data-table tbody tr.clickable-row {
+  cursor: pointer;
+}
+
+.data-table tbody tr.clickable-row:hover {
+  background: #f8fafc;
+}
+
+.external-operation {
+  color: #6b7280;
+}
+
+.external-operation .op-link-btn,
+.external-operation a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.external-operation .route-code,
+.external-operation .route-parameter {
+  color: inherit;
+}
+
+.operations-table th,
+.operations-table td {
+  padding: 7px 10px;
+}
+
+.operations-table th button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.operations-table th button:hover {
+  text-decoration: underline;
+}
+
+.operations-table th button::after {
+  content: " ↕" / "";
+}
+
+.operations-table th[aria-sort="ascending"] button::after {
+  content: " ↑" / "";
+}
+
+.operations-table th[aria-sort="descending"] button::after {
+  content: " ↓" / "";
+}
+
+.operations-table .verb {
+  margin-right: 0;
+}
+
+.operation-details-summary {
+  display: -webkit-box;
+  width: clamp(175px, 24vw, 340px);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.operation-route {
+  display: block;
+  max-width: clamp(150px, 30vw, 460px);
+  overflow: hidden;
+  direction: rtl;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.operation-route .route-parameter {
+  color: var(--purple);
+}
+
+.payload-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+.payload-pair > div {
+  min-width: 0;
+}
+
+.verb {
+  display: inline-block;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  margin-right: 6px;
+}
+
+.verb-GET {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.verb-PUT {
+  background: #dcfce7;
+  color: #15803d;
+}
+.verb-PATCH {
+  background: #fef3c7;
+  color: #b45309;
+}
+.verb-POST {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+.verb-DELETE {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.route-code {
+  font-family: Consolas, monospace;
+  font-size: 11.5px;
+  color: #334155;
+  word-break: break-all;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge-passed {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.badge-mismatch,
+.badge-warning {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.badge-blocked,
+.badge-blocking {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.badge-neutral {
+  background: var(--surface-subtle);
+  color: #334155;
+}
+
+.badge-category {
+  background: var(--purple-bg);
+  color: var(--purple);
+}
+
+.disc-category-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  background: #fcfdff;
+}
+
+.cat-card {
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.cat-card:hover {
+  border-color: var(--primary);
+}
+
+.cat-card.active {
+  border-color: var(--purple);
+  background: var(--purple-bg);
+}
+
+.cat-card-count {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.cat-card-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.cat-card.active .cat-card-label,
+.cat-card.active .cat-card-count {
+  color: var(--purple);
+}
+
+#overviewHighlights {
+  padding: 14px 16px;
+}
+
+.overview-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(320px, (100% - 14px) / 2)), 1fr));
+  gap: 14px;
+}
+
+.priority-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.priority-card h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface-subtle);
+}
+
+.priority-count {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.priority-card[data-priority-kind="blocking"] .priority-count,
+.priority-card[data-priority-kind="failed_service_error"] .priority-count {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.priority-card[data-priority-kind="warning"] .priority-count {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+
+.priority-card ul {
+  flex: 1;
+  list-style: none;
+  padding: 4px 8px;
+  margin: 0;
+}
+
+.priority-card li + li {
+  border-top: 1px solid var(--border);
+}
+
+.priority-card .op-link-btn {
+  font-size: 13px;
+  text-align: left;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.priority-card .priority-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 6px;
+}
+
+.priority-item small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.priority-item:hover {
+  background: var(--surface-subtle);
+}
+
+.priority-arrow {
+  flex-shrink: 0;
+}
+
+.priority-card .priority-all {
+  align-self: flex-start;
+  margin: 4px 14px 12px;
+  color: #0277b5;
+}
+
+.priority-card .priority-all:hover {
+  color: var(--primary-dark);
+}
+
+.disc-list {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scenario-card {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.scenario-card summary {
+  cursor: pointer;
+  font-size: 16px;
+  padding-inline-start: 6px;
+}
+
+.scenario-card li p {
+  margin: 0 0 4px;
+}
+
+.scenario-card li + li {
+  margin-top: 12px;
+}
+
+.scenario-card li.external-operation {
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.disc-card {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warn);
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: #ffffff;
+}
+
+.disc-card.blocking {
+  border-left-color: var(--danger);
+}
+
+.disc-ai-review {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  overflow-wrap: anywhere;
+}
+
+.disc-ai-review p {
+  margin: 6px 0;
+}
+
+.disc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.disc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+
+.disc-box {
+  background: var(--surface-subtle);
+  padding: 9px 11px;
+  border-radius: 7px;
+  min-width: 0;
+}
+
+.disc-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.disc-box-interactive {
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.disc-box-interactive:hover,
+.disc-box-interactive:focus-visible {
+  border-color: var(--primary);
+  background: #f0f9ff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.14);
+}
+
+.disc-box-interactive.expanded {
+  border-color: var(--primary);
+  background: #f8fafc;
+}
+
+.disc-live-toggle-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.disc-inline-example {
+  margin-top: 10px;
+  cursor: text;
+}
+
+.disc-inline-example-item + .disc-inline-example-item {
+  margin-top: 10px;
+}
+
+.disc-inline-example-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.disc-inline-example-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pin-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #f59e0b;
+  background: #fef3c7;
+  color: #92400e;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.pin-jump-btn:hover {
+  background: #fde68a;
+}
+
+.pin-jump-btn code {
+  font-size: 10.5px;
+  color: #78350f;
+}
+
+.json-code-view {
+  position: relative;
+  max-height: 340px;
+  overflow: auto;
+  margin: 0;
+  padding: 8px 0;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.json-code-view.has-pinned {
+  padding-bottom: 160px;
+}
+
+.json-line {
+  display: flex;
+  padding: 0 10px;
+  white-space: pre;
+}
+
+.json-line.highlight {
+  background: rgba(245, 158, 11, 0.24);
+  border-left: 3px solid #f59e0b;
+  padding-left: 7px;
+  color: #fef3c7;
+  font-weight: 700;
+}
+
+.json-ln {
+  min-width: 38px;
+  color: #94a3b8;
+  user-select: none;
+  text-align: right;
+  padding-right: 10px;
+}
+
+.disc-example-pre {
+  max-height: 360px;
+  margin: 0;
+  font-size: 11.5px;
+}
+
+.source-refs-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.source-ref-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  overflow: hidden;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.source-ref-pill.role-definition {
+  border-color: #7dd3fc;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+
+.source-ref-pill.role-property {
+  border-color: #a5b4fc;
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.source-ref-pill.active {
+  border-color: var(--primary-dark);
+  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
+}
+
+.source-ref-pill.role-property.active {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+}
+
+.source-ref-pill.role-operation.active {
+  border-color: #334155;
+  box-shadow: 0 0 0 2px rgba(51, 65, 85, 0.18);
+}
+
+.source-ref-switch,
+.source-ref-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 8px 4px 10px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+}
+
+.source-ref-switch {
+  cursor: pointer;
+}
+
+.source-ref-switch:hover {
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.source-ref-switch:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.source-ref-file-link,
+.source-ref-file-label {
+  font-size: 11.5px;
+  padding: 4px 10px 4px 8px;
+  border-left: 1px solid rgba(15, 23, 42, 0.12);
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.source-ref-file-link:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.source-ref-role {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  opacity: 0.85;
+}
+
+.tsp-snippet {
+  margin: 8px 0 0;
+  padding: 8px 0;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: Consolas, monospace;
+  font-size: 11.8px;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+.tsp-snippet-line {
+  display: flex;
+  padding: 0 10px;
+  white-space: pre;
+}
+
+.tsp-snippet-line.highlight {
+  background: rgba(56, 189, 248, 0.22);
+  border-left: 3px solid #38bdf8;
+  padding-left: 7px;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.tsp-snippet-ln {
+  min-width: 42px;
+  color: #94a3b8;
+  user-select: none;
+  text-align: right;
+  padding-right: 10px;
+}
+
+body.drawer-open {
+  overflow: hidden;
+}
+
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+  z-index: 40;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(780px, 95vw);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 24px rgba(15, 23, 42, 0.14);
+}
+
+.drawer-header {
+  flex-shrink: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.drawer-header h3 {
+  margin: 2px 0 0;
+  font-size: 17px;
+}
+
+.drawer-body {
+  flex: 1;
+  min-height: 0;
+  padding: 18px 20px 36px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--muted) var(--surface-subtle);
+  scrollbar-gutter: stable;
+}
+
+.drawer-evidence {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.drawer-evidence summary {
+  cursor: pointer;
+}
+
+.code-pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  max-height: 420px;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: #fcfdff;
+  border-radius: 0 0 var(--radius) var(--radius);
+  font-size: 12.5px;
+}
+
+.pagination-info {
+  color: var(--muted);
+}
+
+.pagination-info strong {
+  color: var(--text);
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.page-size-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  margin-right: 8px;
+}
+
+.page-size-select {
+  padding: 4px 8px;
+  font-size: 12.5px;
+}
+
+.page-btn {
+  min-width: 32px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: var(--primary);
+}
+
+.page-btn.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.page-ellipsis {
+  padding: 0 4px;
+  color: var(--muted);
+  user-select: none;
+}
+</style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-badge">ARM</div>
+          <div>
+            <h1>ARM TypeSpec Live Blackbox Coverage</h1>
+            <p class="subtitle">Run outcomes, API findings, and sanitized live TypeSpec evidence</p>
+          </div>
+        </div>
+        <div class="auth-area" id="envArea">
+          <span class="user-pill" id="envPill">Local HTML Report</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" id="mainContainer">
+      <div class="loading-card" id="loadingState">
+        <div class="spinner"></div>
+        <p>Loading validated blackbox report bundle...</p>
+      </div>
+
+      <div id="dashboardContent" class="hidden">
+        <!-- 1. Management Services Selector -->
+        <section class="section-block">
+          <div class="section-header">
+            <div>
+              <h2>Management API Runs</h2>
+              <p class="muted" id="generatedAtLabel"></p>
+              <p class="muted">Temporary PR #9 preview. Public summary only: live payloads, generated examples, and private telemetry are omitted.</p>
+            </div>
+            <button class="btn btn-secondary hidden" id="selectAllServicesBtn" type="button">
+              All Services View
+            </button>
+          </div>
+          <div class="services-grid" id="servicesGrid"></div>
+        </section>
+
+        <section class="section-block">
+          <div class="tabs-bar">
+            <div class="tabs" role="tablist" aria-label="Report views">
+              <button
+                class="tab active"
+                data-tab="overview"
+                type="button"
+                role="tab"
+                aria-selected="true"
+              >
+                Quick review
+              </button>
+              <button
+                class="tab"
+                data-tab="discrepancies"
+                type="button"
+                role="tab"
+                aria-selected="false"
+              >
+                Discrepancies <span class="tab-count" id="discTabCount">0</span>
+              </button>
+              <button
+                class="tab"
+                data-tab="scenarios"
+                type="button"
+                role="tab"
+                aria-selected="false"
+              >
+                Scenarios <span class="tab-count" id="scenariosTabCount">0</span>
+              </button>
+              <button
+                class="tab"
+                data-tab="operations"
+                type="button"
+                role="tab"
+                aria-selected="false"
+              >
+                Operation details <span class="tab-count" id="opsTabCount">0</span>
+              </button>
+            </div>
+
+            <div class="filters hidden" id="operationsFilters">
+              <input
+                type="search"
+                id="opSearchInput"
+                class="input"
+                placeholder="Search operations, routes, or details..."
+              />
+              <select id="opStatusFilter" class="select" aria-label="Operation status">
+                <option value="all">All statuses</option>
+                <option value="passed-any">Passed</option>
+                <option value="failed_service_error">Failed</option>
+                <option value="not-run">Skipped / not run</option>
+                <option value="unresolved">Unresolved</option>
+                <optgroup label="Pass breakdown">
+                  <option value="passed">Passed clean</option>
+                  <option value="passed_with_mismatch">Passed with mismatch</option>
+                </optgroup>
+                <optgroup label="Not-run breakdown">
+                  <option value="blocked">Blocked</option>
+                  <option value="skipped">Explicitly skipped</option>
+                  <option value="pending">Pending / untested</option>
+                </optgroup>
+              </select>
+              <select id="opMethodFilter" class="select">
+                <option value="all">All Verbs</option>
+                <option value="GET">GET</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="POST">POST</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+            </div>
+
+            <div class="filters hidden" id="discrepanciesFilters">
+              <select id="discCategoryFilter" class="select">
+                <option value="all">All API Quality Categories</option>
+              </select>
+              <select id="discRuleFilter" class="select">
+                <option value="all">All Rules</option>
+              </select>
+              <select id="discSeverityFilter" class="select">
+                <option value="all">All Severities</option>
+                <option value="blocking">Error</option>
+                <option value="warning">Warning</option>
+                <option value="info">Info</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="tab-overview" class="tab-panel" role="tabpanel">
+            <section id="overviewHighlights" aria-label="Quick review"></section>
+          </div>
+          <div id="tab-discrepancies" class="tab-panel hidden" role="tabpanel">
+            <div class="disc-category-strip" id="discCategoryCards"></div>
+            <div id="discrepanciesList" class="disc-list"></div>
+            <nav
+              id="discrepanciesPagination"
+              class="pagination-bar hidden"
+              aria-label="Discrepancies pagination"
+            ></nav>
+          </div>
+          <div id="tab-scenarios" class="tab-panel hidden" role="tabpanel">
+            <div id="scenarioList" class="disc-list"></div>
+          </div>
+
+          <div id="tab-operations" class="tab-panel hidden" role="tabpanel">
+            <div
+              id="operationsViewport"
+              class="table-wrap"
+              tabindex="0"
+              role="region"
+              aria-label="Operation details table"
+            >
+              <table class="data-table operations-table">
+                <thead>
+                  <tr>
+                    <th scope="col"><button type="button" data-op-sort="status">Status</button></th>
+                    <th scope="col">
+                      <button type="button" data-op-sort="discrepancyCount">Discrepancies</button>
+                    </th>
+                    <th scope="col">
+                      <button type="button" data-op-sort="operationId">Operation ID</button>
+                    </th>
+                    <th scope="col"><button type="button" data-op-sort="details">Details</button></th>
+                    <th scope="col"><button type="button" data-op-sort="method">Verb</button></th>
+                    <th scope="col">
+                      <button type="button" data-op-sort="pathTemplate">Route</button>
+                    </th>
+                    <th scope="col">
+                      <button type="button" data-op-sort="sourceLabel">TypeSpec</button>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="operationsTableBody"></tbody>
+              </table>
+            </div>
+            <nav
+              id="operationsPagination"
+              class="pagination-bar hidden"
+              aria-label="Operations pagination"
+            ></nav>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Slide-out Operation Detail Drawer -->
+    <div id="drawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+    <aside
+      id="detailDrawer"
+      class="drawer hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawerOpTitle"
+      tabindex="-1"
+    >
+      <div class="drawer-header">
+        <div>
+          <span class="muted" id="drawerServiceLabel"></span>
+          <h3 id="drawerOpTitle"></h3>
+        </div>
+        <div class="tag-row">
+          <button id="backDrawerBtn" class="btn btn-ghost-dark hidden" type="button">Back</button>
+          <button id="closeDrawerBtn" class="btn btn-ghost-dark" type="button">Close ✕</button>
+        </div>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+
+    <script>window.__ARM_BLACKBOX_PORTAL_DATA__ = {
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-12-28T07:00:01.131Z",
+  "portfolioSummary": {
+    "totalServices": 1,
+    "totalOperations": 48,
+    "testedOperations": 29,
+    "apiCoveragePercent": 60.4,
+    "totalDiscrepancies": 4,
+    "blockingDiscrepancies": 2,
+    "warningDiscrepancies": 2,
+    "totalGeneratedExamples": 32,
+    "oavCompleteExamples": 25
+  },
+  "services": [
+    {
+      "serviceId": "microsoft.keyvault::2026-06-01-preview::5d0c5ab8",
+      "serviceName": "keyvault",
+      "providerNamespace": "Microsoft.KeyVault",
+      "apiVersion": "2026-06-01-preview",
+      "availableApiVersions": [
+        "2025-05-01",
+        "2026-02-01",
+        "2026-05-15",
+        "2026-06-01-preview"
+      ],
+      "armBaseUrl": "https://management.azure.com",
+      "specRelativeDir": "specification/keyvault/resource-manager/Microsoft.KeyVault/KeyVault",
+      "githubSpecUrl": "https://github.com/Azure/azure-rest-api-specs/tree/main/specification/keyvault/resource-manager/Microsoft.KeyVault/KeyVault",
+      "testedAt": "2026-12-28T07:00:00.970Z",
+      "region": "eastus2",
+      "rgCleanupStatus": "deleted",
+      "apiCoverage": {
+        "totalOperations": 48,
+        "testedOperations": 29,
+        "coveragePercent": 60.4,
+        "passedClean": 26,
+        "passedWithMismatch": 3,
+        "failedServiceError": 2,
+        "blocked": 0,
+        "pending": 17
+      },
+      "discrepancySummary": {
+        "total": 4,
+        "blocking": 2,
+        "warning": 2,
+        "info": 0,
+        "byRule": {
+          "LRO-HEADER-DRIFT": 1,
+          "SCHEMA-REQUEST-REJECTED": 1,
+          "SCHEMA-RESPONSE-DRIFT": 1,
+          "LRO-UNDECLARED": 1
+        },
+        "byCategory": {
+          "Breaking Change in Live API": 0,
+          "Undocumented API Behaviors": 1,
+          "Inconsistency Between API Behavior and API Spec": 2,
+          "Published API or API Spec Is Not Public Facing": 0,
+          "Gaps in API Design": 1
+        }
+      },
+      "generatedExamplesCount": 32,
+      "oavCompleteExamplesCount": 25,
+      "operations": [
+        {
+          "operationId": "ManagedHsms_CheckMhsmNameAvailability",
+          "method": "POST",
+          "pathTemplate": "/subscriptions/{subscriptionId}/providers/Microsoft.KeyVault/checkMhsmNameAvailability",
+          "phase": "preflight-discovery",
+          "resourceType": "Microsoft.KeyVault/checkMhsmNameAvailability",
+          "scope": "subscription",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Operations_List",
+          "method": "GET",
+          "pathTemplate": "/providers/Microsoft.KeyVault/operations",
+          "phase": "preflight-discovery",
+          "resourceType": "Microsoft.KeyVault/operations",
+          "scope": "tenant",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Vaults_CheckNameAvailability",
+          "method": "POST",
+          "pathTemplate": "/subscriptions/{subscriptionId}/providers/Microsoft.KeyVault/checkNameAvailability",
+          "phase": "preflight-discovery",
+          "resourceType": "Microsoft.KeyVault/checkNameAvailability",
+          "scope": "subscription",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Vaults_List",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resources",
+          "phase": "list",
+          "resourceType": "Microsoft.Resources/subscriptions",
+          "scope": "subscription",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "failed_service_error",
+          "attempts": 1,
+          "lastHttpStatus": 400,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "HTTP 400: InvalidApiVersionParameter for this list route."
+        },
+        {
+          "operationId": "ManagedHsms_CreateOrUpdate",
+          "method": "PUT",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}",
+          "phase": "create",
+          "resourceType": "Microsoft.KeyVault/managedHSMs",
+          "scope": "resourceGroup",
+          "isLroDeclared": true,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "Vaults_CreateOrUpdate",
+          "method": "PUT",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}",
+          "phase": "create",
+          "resourceType": "Microsoft.KeyVault/vaults",
+          "scope": "resourceGroup",
+          "isLroDeclared": true,
+          "isPageable": false,
+          "status": "passed_with_mismatch",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 1,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsms_Get",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}",
+          "phase": "read",
+          "resourceType": "Microsoft.KeyVault/managedHSMs",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "Vaults_Get",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}",
+          "phase": "read",
+          "resourceType": "Microsoft.KeyVault/vaults",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 4,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsms_ListByResourceGroup",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/managedHSMs",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsms_ListBySubscription",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/providers/Microsoft.KeyVault/managedHSMs",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/managedHSMs",
+          "scope": "subscription",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Vaults_ListByResourceGroup",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/vaults",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Vaults_ListBySubscription",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/providers/Microsoft.KeyVault/vaults",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/vaults",
+          "scope": "subscription",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsms_Update",
+          "method": "PATCH",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}",
+          "phase": "update",
+          "resourceType": "Microsoft.KeyVault/managedHSMs",
+          "scope": "resourceGroup",
+          "isLroDeclared": true,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "Vaults_Update",
+          "method": "PATCH",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}",
+          "phase": "update",
+          "resourceType": "Microsoft.KeyVault/vaults",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Keys_CreateIfNotExist",
+          "method": "PUT",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/keys/{keyName}",
+          "phase": "create",
+          "resourceType": "Microsoft.KeyVault/vaults/keys",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsmKeys_CreateIfNotExist",
+          "method": "PUT",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/keys/{keyName}",
+          "phase": "create",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/keys",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "MHSMPrivateEndpointConnections_Put",
+          "method": "PUT",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/privateEndpointConnections/{privateEndpointConnectionName}",
+          "phase": "create",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/privateEndpointConnections",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "PrivateEndpointConnections_Put",
+          "method": "PUT",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/privateEndpointConnections/{privateEndpointConnectionName}",
+          "phase": "create",
+          "resourceType": "Microsoft.KeyVault/vaults/privateEndpointConnections",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed_with_mismatch",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 1,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Secrets_CreateOrUpdate",
+          "method": "PUT",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/secrets/{secretName}",
+          "phase": "create",
+          "resourceType": "Microsoft.KeyVault/vaults/secrets",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Vaults_UpdateAccessPolicy",
+          "method": "PUT",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/accessPolicies/{operationKind}",
+          "phase": "create",
+          "resourceType": "Microsoft.KeyVault/vaults/accessPolicies",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Keys_Get",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/keys/{keyName}",
+          "phase": "read",
+          "resourceType": "Microsoft.KeyVault/vaults/keys",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed_with_mismatch",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 1,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsmKeys_Get",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/keys/{keyName}",
+          "phase": "read",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/keys",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "MHSMPrivateEndpointConnections_Get",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/privateEndpointConnections/{privateEndpointConnectionName}",
+          "phase": "read",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/privateEndpointConnections",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "PrivateEndpointConnections_Get",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/privateEndpointConnections/{privateEndpointConnectionName}",
+          "phase": "read",
+          "resourceType": "Microsoft.KeyVault/vaults/privateEndpointConnections",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Secrets_Get",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/secrets/{secretName}",
+          "phase": "read",
+          "resourceType": "Microsoft.KeyVault/vaults/secrets",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 2,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Keys_List",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/keys",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/vaults/keys",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsmKeys_List",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/keys",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/keys",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "MHSMPrivateEndpointConnections_ListByResource",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/privateEndpointConnections",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/privateEndpointConnections",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "MHSMPrivateLinkResources_ListByMHSMResource",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/privateLinkResources",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/privateLinkResources",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "MHSMRegions_ListByResource",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/regions",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/regions",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "PrivateEndpointConnections_ListByResource",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/privateEndpointConnections",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/vaults/privateEndpointConnections",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "PrivateLinkResources_ListByVault",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/privateLinkResources",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/vaults/privateLinkResources",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Secrets_List",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/secrets",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/vaults/secrets",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Secrets_Update",
+          "method": "PATCH",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/secrets/{secretName}",
+          "phase": "update",
+          "resourceType": "Microsoft.KeyVault/vaults/secrets",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "failed_service_error",
+          "attempts": 1,
+          "lastHttpStatus": 400,
+          "discrepancyCount": 1,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "HTTP 400: ParameterNotSpecified for the metadata-only update."
+        },
+        {
+          "operationId": "Keys_GetVersion",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/keys/{keyName}/versions/{keyVersion}",
+          "phase": "read",
+          "resourceType": "Microsoft.KeyVault/vaults/keys/versions",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsmKeys_GetVersion",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/keys/{keyName}/versions/{keyVersion}",
+          "phase": "read",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/keys/versions",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "Keys_ListVersions",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/keys/{keyName}/versions",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/vaults/keys/versions",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsmKeys_ListVersions",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/keys/{keyName}/versions",
+          "phase": "list",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/keys/versions",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "MHSMPrivateEndpointConnections_Delete",
+          "method": "DELETE",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}/privateEndpointConnections/{privateEndpointConnectionName}",
+          "phase": "delete",
+          "resourceType": "Microsoft.KeyVault/managedHSMs/privateEndpointConnections",
+          "scope": "resourceGroup",
+          "isLroDeclared": true,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "PrivateEndpointConnections_Delete",
+          "method": "DELETE",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}/privateEndpointConnections/{privateEndpointConnectionName}",
+          "phase": "delete",
+          "resourceType": "Microsoft.KeyVault/vaults/privateEndpointConnections",
+          "scope": "resourceGroup",
+          "isLroDeclared": true,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 202,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsms_Delete",
+          "method": "DELETE",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/managedHSMs/{name}",
+          "phase": "delete",
+          "resourceType": "Microsoft.KeyVault/managedHSMs",
+          "scope": "resourceGroup",
+          "isLroDeclared": true,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "Vaults_Delete",
+          "method": "DELETE",
+          "pathTemplate": "/subscriptions/{subscriptionId}/resourceGroups/{resourceGroupName}/providers/Microsoft.KeyVault/vaults/{vaultName}",
+          "phase": "delete",
+          "resourceType": "Microsoft.KeyVault/vaults",
+          "scope": "resourceGroup",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsms_GetDeleted",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/providers/Microsoft.KeyVault/locations/{location}/deletedManagedHSMs/{name}",
+          "phase": "deleted-resource",
+          "resourceType": "Microsoft.KeyVault/deletedManagedHSMs",
+          "scope": "subscription",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "ManagedHsms_ListDeleted",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/providers/Microsoft.KeyVault/deletedManagedHSMs",
+          "phase": "deleted-resource",
+          "resourceType": "Microsoft.KeyVault/deletedManagedHSMs",
+          "scope": "subscription",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "ManagedHsms_PurgeDeleted",
+          "method": "POST",
+          "pathTemplate": "/subscriptions/{subscriptionId}/providers/Microsoft.KeyVault/locations/{location}/deletedManagedHSMs/{name}/purge",
+          "phase": "deleted-resource",
+          "resourceType": "Microsoft.KeyVault/deletedManagedHSMs",
+          "scope": "subscription",
+          "isLroDeclared": true,
+          "isPageable": false,
+          "status": "skipped",
+          "attempts": 0,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": [],
+          "blockerReason": "Managed HSM pool not provisioned because immediate purge could not be verified."
+        },
+        {
+          "operationId": "Vaults_GetDeleted",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/providers/Microsoft.KeyVault/locations/{location}/deletedVaults/{vaultName}",
+          "phase": "deleted-resource",
+          "resourceType": "Microsoft.KeyVault/deletedVaults",
+          "scope": "subscription",
+          "isLroDeclared": false,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 2,
+          "lastHttpStatus": 404,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Vaults_ListDeleted",
+          "method": "GET",
+          "pathTemplate": "/subscriptions/{subscriptionId}/providers/Microsoft.KeyVault/deletedVaults",
+          "phase": "deleted-resource",
+          "resourceType": "Microsoft.KeyVault/deletedVaults",
+          "scope": "subscription",
+          "isLroDeclared": false,
+          "isPageable": true,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 200,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        },
+        {
+          "operationId": "Vaults_PurgeDeleted",
+          "method": "POST",
+          "pathTemplate": "/subscriptions/{subscriptionId}/providers/Microsoft.KeyVault/locations/{location}/deletedVaults/{vaultName}/purge",
+          "phase": "deleted-resource",
+          "resourceType": "Microsoft.KeyVault/deletedVaults",
+          "scope": "subscription",
+          "isLroDeclared": true,
+          "isPageable": false,
+          "status": "passed",
+          "attempts": 1,
+          "lastHttpStatus": 202,
+          "discrepancyCount": 0,
+          "wireSteps": [],
+          "examples": []
+        }
+      ],
+      "discrepancies": [
+        {
+          "serviceId": "microsoft.keyvault::2026-06-01-preview::5d0c5ab8",
+          "providerNamespace": "Microsoft.KeyVault",
+          "apiVersion": "2026-06-01-preview",
+          "operationId": "Vaults_CreateOrUpdate",
+          "ruleId": "LRO-HEADER-DRIFT",
+          "category": "Gaps in API Design",
+          "severity": "blocking",
+          "summary": "Async response on Vaults_CreateOrUpdate returned HTTP 200 (provisioningState=RegisteringDns) without any Azure-AsyncOperation or Location polling header.",
+          "specExpectation": "ARM LRO responses returning 202 or non-terminal provisioningState must include Azure-AsyncOperation and/or Location polling headers matching declared response headers.",
+          "actualWireBehavior": "The create PUT returned HTTP 200 with nonterminal RegisteringDns and no monitor URL. Vault.tsp declares a plain Vault response and a created response with a Location monitor; this wire response did not give the client an operation monitor.",
+          "evidence": {},
+          "aiReview": {
+            "disposition": "confirmed",
+            "rationale": "The create PUT returned HTTP 200 with nonterminal RegisteringDns and no monitor URL. Vault.tsp declares a plain Vault response and a created response with a Location monitor; this wire response did not give the client an operation monitor.",
+            "sourceUrl": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/async-operations#url-to-monitor-status"
+          }
+        },
+        {
+          "serviceId": "microsoft.keyvault::2026-06-01-preview::5d0c5ab8",
+          "providerNamespace": "Microsoft.KeyVault",
+          "apiVersion": "2026-06-01-preview",
+          "operationId": "Secrets_Update",
+          "ruleId": "SCHEMA-REQUEST-REJECTED",
+          "category": "Undocumented API Behaviors",
+          "severity": "warning",
+          "summary": "Request payload satisfied the TypeSpec request model (0 request schema errors), but live service rejected it with HTTP 400.",
+          "specExpectation": "Payload conforming to Secrets_Update TypeSpec parameter/body models should be accepted or constraints should be modeled in TypeSpec.",
+          "actualWireBehavior": "The metadata-only PATCH omitted value, which SecretPatchProperties declares optional. ARM returned HTTP 400 ParameterNotSpecified. This confirms rejection of this request shape, not that value is mandatory in every update.",
+          "evidence": {},
+          "aiReview": {
+            "disposition": "confirmed",
+            "rationale": "The metadata-only PATCH omitted value, which SecretPatchProperties declares optional. ARM returned HTTP 400 ParameterNotSpecified. This confirms rejection of this request shape, not that value is mandatory in every update.",
+            "sourceUrl": "https://github.com/RodgeFu/azure-rest-api-specs/blob/826ffce194d1e47888604b17dffd5c3832542129/specification/keyvault/resource-manager/Microsoft.KeyVault/KeyVault/models.tsp#L2360-L2391"
+          }
+        },
+        {
+          "serviceId": "microsoft.keyvault::2026-06-01-preview::5d0c5ab8",
+          "providerNamespace": "Microsoft.KeyVault",
+          "apiVersion": "2026-06-01-preview",
+          "operationId": "Keys_Get",
+          "ruleId": "SCHEMA-RESPONSE-DRIFT",
+          "category": "Inconsistency Between API Behavior and API Spec",
+          "severity": "warning",
+          "summary": "TypeSpec wire validator found 1 response schema discrepancy(ies) on Keys_Get.",
+          "specExpectation": "Live response body and headers must conform to the TypeSpec response model for HTTP 200.",
+          "actualWireBehavior": "The HTTP 200 response returned Notify for rotationPolicy.lifetimeActions[0].action.type; the closed KeyRotationPolicyActionType enum declares lowercase rotate and notify.",
+          "evidence": {},
+          "aiReview": {
+            "disposition": "confirmed",
+            "rationale": "The HTTP 200 response returned Notify for rotationPolicy.lifetimeActions[0].action.type; the closed KeyRotationPolicyActionType enum declares lowercase rotate and notify.",
+            "sourceUrl": "https://github.com/RodgeFu/azure-rest-api-specs/blob/826ffce194d1e47888604b17dffd5c3832542129/specification/keyvault/resource-manager/Microsoft.KeyVault/KeyVault/models.tsp#L530-L535"
+          }
+        },
+        {
+          "serviceId": "microsoft.keyvault::2026-06-01-preview::5d0c5ab8",
+          "providerNamespace": "Microsoft.KeyVault",
+          "apiVersion": "2026-06-01-preview",
+          "operationId": "PrivateEndpointConnections_Put",
+          "ruleId": "LRO-UNDECLARED",
+          "category": "Inconsistency Between API Behavior and API Spec",
+          "severity": "blocking",
+          "summary": "Live service executes PrivateEndpointConnections_Put as a Long-Running Operation, but TypeSpec models it as synchronous.",
+          "specExpectation": "Synchronous PUT operation in TypeSpec (no LRO metadata; declared statuses: 200).",
+          "actualWireBehavior": "The initial HTTP 200 returned Updating and an Azure-AsyncOperation monitor; six polls reached Succeeded. TypeSpec declares the monitor header but uses a synchronous operation template without LRO metadata.",
+          "evidence": {},
+          "aiReview": {
+            "disposition": "confirmed",
+            "rationale": "The initial HTTP 200 returned Updating and an Azure-AsyncOperation monitor; six polls reached Succeeded. TypeSpec declares the monitor header but uses a synchronous operation template without LRO metadata.",
+            "sourceUrl": "https://github.com/RodgeFu/azure-rest-api-specs/blob/826ffce194d1e47888604b17dffd5c3832542129/specification/keyvault/resource-manager/Microsoft.KeyVault/KeyVault/PrivateEndpointConnection.tsp#L63-L78"
+          }
+        }
+      ],
+      "runStatus": {
+        "phase": "completed",
+        "remainingReview": 0
+      },
+      "dashboard": {
+        "runId": "5d0c5ab8",
+        "metrics": {
+          "elapsedSeconds": 597.249,
+          "startUtc": "2026-12-28T06:49:52.792Z",
+          "elapsedProvenance": "metrics.json: wallClockElapsedSeconds"
+        }
+      }
+    }
+  ]
+};
+</script>
+    <script>(function () {
+  "use strict";
+
+  const { document, window, fetch } = globalThis;
+  const wasAttempted = function wasAttempted(operation                    )          {
+  if ((operation.attempts ?? 0) > 0 || (operation.wireSteps?.length ?? 0) > 0) return true;
+  if (typeof operation.attempts === "number") return false;
+  return (
+    operation.lastHttpStatus !== undefined ||
+    ["passed", "passed_with_mismatch", "failed_service_error"].includes(operation.status)
+  );
+};
+  const summarizeOutcomes = function summarizeOutcomes(operations                      ) {
+  const attempted = operations.filter(wasAttempted);
+  const notRun = operations.filter((operation) => !wasAttempted(operation));
+  const count = (items                      , status        ) =>
+    items.filter((operation) => operation.status === status).length;
+  const passedClean = count(attempted, "passed");
+  const passedWithMismatch = count(attempted, "passed_with_mismatch");
+  const failed = count(attempted, "failed_service_error");
+  const reasons = new Map                ();
+  for (const operation of notRun) {
+    const reason = operation.blockerReason || operation.status || "Not recorded";
+    reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+  }
+  return {
+    discovered: operations.length,
+    tested: attempted.length,
+    passed: passedClean + passedWithMismatch,
+    passedClean,
+    passedWithMismatch,
+    failed,
+    attemptedOther: attempted.length - passedClean - passedWithMismatch - failed,
+    skipped: notRun.length,
+    notRun: {
+      blocked: count(notRun, "blocked"),
+      explicitSkipped: count(notRun, "skipped"),
+      pending: count(notRun, "pending"),
+      other: notRun.filter(
+        (operation) => !["blocked", "skipped", "pending"].includes(operation.status),
+      ).length,
+      reasons: [...reasons].map(([reason, count]) => ({ reason, count })),
+    },
+    attemptBasis: operations.some((operation) => operation.attempts === undefined)
+      ? "Attempts/wire evidence where recorded; legacy outcome status inferred when attempts are absent."
+      : "Unique operations with recorded attempts or wire evidence; failures included.",
+  };
+};
+
+  const PAGE_SIZE_OPTIONS = [25, 50, 100, 200];
+  const OPERATION_PAGE_SIZE_OPTIONS = [20, ...PAGE_SIZE_OPTIONS];
+
+  const API_QUALITY_CATEGORY_ORDER = [
+    "Breaking Change in Live API",
+    "Undocumented API Behaviors",
+    "Inconsistency Between API Behavior and API Spec",
+    "Published API or API Spec Is Not Public Facing",
+    "Gaps in API Design",
+  ];
+
+  const state = {
+    bundle: null,
+    selectedServiceId: "all",
+    activeTab: "overview",
+    lastDrawerTrigger: null,
+    drawerHistory: [],
+    operationSort: { key: null, descending: false },
+    pagination: {
+      operations: { page: 1, pageSize: 20 },
+      discrepancies: { page: 1, pageSize: 25 },
+    },
+  };
+
+  function resetPaginationPages(tabKey) {
+    if (tabKey && state.pagination[tabKey]) {
+      state.pagination[tabKey].page = 1;
+      return;
+    }
+    Object.values(state.pagination).forEach((pager) => { pager.page = 1; });
+  }
+
+  function paginateItems(items, tabKey) {
+    const pager = state.pagination[tabKey];
+    const totalItems = items.length;
+    const pageSize = pager.pageSize;
+    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+    if (pager.page > totalPages) {
+      pager.page = totalPages;
+    }
+    if (pager.page < 1) {
+      pager.page = 1;
+    }
+    const startIdx = (pager.page - 1) * pageSize;
+    const endIdx = Math.min(startIdx + pageSize, totalItems);
+    return {
+      pageItems: items.slice(startIdx, endIdx),
+      page: pager.page,
+      pageSize,
+      totalItems,
+      totalPages,
+      startIdx,
+      endIdx,
+    };
+  }
+
+  function buildPageSequence(current, total) {
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, idx) => idx + 1);
+    }
+    const pages = [1];
+    const windowStart = Math.max(2, current - 1);
+    const windowEnd = Math.min(total - 1, current + 1);
+    if (windowStart > 2) {
+      pages.push("ellipsis");
+    }
+    for (let p = windowStart; p <= windowEnd; p++) {
+      pages.push(p);
+    }
+    if (windowEnd < total - 1) {
+      pages.push("ellipsis");
+    }
+    pages.push(total);
+    return pages;
+  }
+
+  function renderPaginationBar(containerId, tabKey, pageMeta, onChange) {
+    const nav = document.getElementById(containerId);
+    if (!nav) return;
+    if (pageMeta.totalItems === 0) {
+      nav.innerHTML = "";
+      nav.classList.add("hidden");
+      return;
+    }
+
+    nav.classList.remove("hidden");
+    const { page, pageSize, totalItems, totalPages, startIdx, endIdx } = pageMeta;
+    const seq = buildPageSequence(page, totalPages);
+
+    const sizes = tabKey === "operations" ? OPERATION_PAGE_SIZE_OPTIONS : PAGE_SIZE_OPTIONS;
+    const sizeOptionsHtml = sizes.map(
+      (size) =>
+        `<option value="${size}"${size === pageSize ? " selected" : ""}>${size} / page</option>`,
+    ).join("");
+
+    const pageButtonsHtml = seq
+      .map((entry) => {
+        if (entry === "ellipsis") {
+          return '<span class="page-ellipsis" aria-hidden="true">…</span>';
+        }
+        const isCurrent = entry === page;
+        return `<button type="button" class="page-btn ${isCurrent ? "active" : ""}" data-page="${entry}"${isCurrent ? ' aria-current="page"' : ""}>${entry}</button>`;
+      })
+      .join("");
+
+    nav.innerHTML = `
+      <div class="pagination-info">
+        Showing <strong>${startIdx + 1}–${endIdx}</strong> of <strong>${totalItems}</strong>
+        (Page <strong>${page}</strong> of <strong>${totalPages}</strong>)
+      </div>
+      <div class="pagination-controls">
+        <label class="page-size-wrap">
+          <span>Rows</span>
+          <select class="select page-size-select" data-page-size-select="1" aria-label="Rows per page">
+            ${sizeOptionsHtml}
+          </select>
+        </label>
+        <button type="button" class="page-btn" data-page="1" title="First page"${page <= 1 ? " disabled" : ""}>«</button>
+        <button type="button" class="page-btn" data-page="${page - 1}" title="Previous page"${page <= 1 ? " disabled" : ""}>Prev</button>
+        ${pageButtonsHtml}
+        <button type="button" class="page-btn" data-page="${page + 1}" title="Next page"${page >= totalPages ? " disabled" : ""}>Next</button>
+        <button type="button" class="page-btn" data-page="${totalPages}" title="Last page"${page >= totalPages ? " disabled" : ""}>»</button>
+      </div>
+    `;
+
+    nav.querySelectorAll("button[data-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextPage = Number(btn.getAttribute("data-page"));
+        if (!Number.isFinite(nextPage) || nextPage < 1 || nextPage > totalPages || nextPage === page) {
+          return;
+        }
+        state.pagination[tabKey].page = nextPage;
+        onChange();
+        const tabPanel = document.getElementById(`tab-${tabKey}`);
+        if (tabPanel && typeof tabPanel.scrollIntoView === "function") {
+          tabPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    const sizeSelect = nav.querySelector("[data-page-size-select]");
+    if (sizeSelect) {
+      sizeSelect.addEventListener("change", () => {
+        const nextSize = Number(sizeSelect.value);
+        if (Number.isFinite(nextSize) && nextSize > 0) {
+          state.pagination[tabKey].pageSize = nextSize;
+          state.pagination[tabKey].page = 1;
+          onChange();
+        }
+      });
+    }
+  }
+
+  function esc(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeHttpsUrl(rawUrl) {
+    if (!rawUrl || typeof rawUrl !== "string") {
+      return "";
+    }
+    try {
+      const parsed = new URL(rawUrl);
+      return parsed.protocol === "https:" ? parsed.toString() : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function getScopedServices() {
+    if (!state.bundle) return [];
+    if (state.selectedServiceId === "all") {
+      return state.bundle.services;
+    }
+    return state.bundle.services.filter((s) => s.serviceId === state.selectedServiceId);
+  }
+
+  function statusBadgeHtml(status) {
+    if (status === "passed") {
+      return '<span class="badge badge-passed">passed</span>';
+    }
+    if (status === "passed_with_mismatch") {
+      return '<span class="badge badge-mismatch">mismatch</span>';
+    }
+    if (status === "blocked") {
+      return '<span class="badge badge-blocked">blocked</span>';
+    }
+    if (status === "failed_service_error") {
+      return '<span class="badge badge-blocking">failed</span>';
+    }
+    return `<span class="badge badge-neutral">${esc(status)}</span>`;
+  }
+
+  function renderEndpointBadge(armBaseUrl) {
+    if (!armBaseUrl || armBaseUrl.toLowerCase() === "https://management.azure.com") {
+      return "";
+    }
+    let label = armBaseUrl;
+    try {
+      const u = new URL(armBaseUrl);
+      label = `${u.host}${u.pathname && u.pathname !== "/" ? u.pathname : ""}`;
+    } catch {
+      // Keep raw string if not parseable.
+    }
+    return `<span class="canary-pill" title="Custom / Canary ARM endpoint">${esc(label)}</span>`;
+  }
+
+  const percentFormat = new Intl.NumberFormat(undefined, { style: "percent", maximumFractionDigits: 1 });
+
+  function renderMetricCounts(counts, total, tab, serviceId) {
+    return `<dl class="metric-counts">${counts.map(([label, count, tone, filter]) => {
+      const share = total > 0
+        ? ` <span class="metric-share">(${esc(percentFormat.format(count / total))})</span>`
+        : "";
+      return `<div data-metric-tone="${tone}" data-metric-tab="${tab}" data-metric-filter="${filter}" data-metric-service="${esc(serviceId)}"><dt>${esc(label)}:</dt> <dd>
+        <button type="button" class="metric-count"
+          aria-label="View ${esc(count)} ${esc(label.toLowerCase())} ${tab}">${esc(count)}</button>${share}</dd></div>`;
+    }).join("")}</dl>`;
+  }
+
+  const runStatusBadges = new Map([
+    ["planning", ["Planning", "neutral"]],
+    ["running", ["Running", "neutral"]],
+    ["reviewing", ["Reviewing", "warning"]],
+    ["completed", ["Completed", "passed"]],
+    ["incomplete", ["Incomplete", "warning"]],
+  ]);
+
+  function renderRunStatus(status) {
+    const badge = runStatusBadges.get(status?.phase);
+    if (!badge) return "Not recorded";
+    const [label, tone] = badge;
+    const remaining = status.remainingReview;
+    const detail = status.phase === "incomplete"
+      ? "Probe completion or cleanup not verified."
+      : remaining > 0
+        ? `AI review: ${remaining} ${remaining === 1 ? "finding" : "findings"} remaining.`
+        : "";
+    return `<span class="badge badge-${tone}"${detail ? ` title="${esc(detail)}"` : ""}>${label}</span>`;
+  }
+
+  function renderServicesGrid() {
+    const grid = document.getElementById("servicesGrid");
+    const allBtn = document.getElementById("selectAllServicesBtn");
+    const multiService = state.bundle.services.length > 1;
+    allBtn.classList.toggle("hidden", !multiService);
+    allBtn.classList.toggle("active", state.selectedServiceId === "all");
+    allBtn.setAttribute("aria-pressed", String(state.selectedServiceId === "all"));
+
+    grid.innerHTML = state.bundle.services
+      .map((svc) => {
+        const isSelected = state.selectedServiceId === svc.serviceId || !multiService;
+        const outcomes = svc.dashboard?.outcomes || summarizeOutcomes(svc.operations);
+        const operationCounts = [
+          ["All", outcomes.discovered, "total", "all"],
+          ["Passed", outcomes.passed, "success", "passed-any"],
+          ["Failed", outcomes.failed, "danger", "failed_service_error"],
+          ["Skipped", outcomes.skipped, "neutral", "not-run"],
+        ];
+        if (outcomes.attemptedOther) operationCounts.push(["Unresolved", outcomes.attemptedOther, "warning", "unresolved"]);
+        const findings = svc.discrepancySummary;
+        const discrepancyCounts = [
+          ["All", findings.total ?? 0, "total", "all"],
+          ["Error", findings.blocking ?? 0, "danger", "blocking"],
+          ["Warning", findings.warning ?? 0, "warning", "warning"],
+          ["Info", findings.info ?? 0, "info", "info"],
+        ];
+        const metrics = svc.dashboard?.metrics;
+        const runStart = Date.parse(metrics?.startUtc);
+        const hasRunStart = Number.isFinite(runStart);
+        const runDate = hasRunStart ? runStart : Date.parse(svc.testedAt);
+        const runDateText = Number.isFinite(runDate)
+          ? new Date(runDate).toISOString().slice(5, 16).replace("T", " ") + " UTC"
+          : "Not recorded";
+        const durationLabel = metrics?.elapsedProvenance?.startsWith("Derived")
+          ? "Derived interval"
+          : "Elapsed time";
+        const specUrl = safeHttpsUrl(svc.githubSpecUrl);
+        const specHtml = specUrl
+          ? `<a href="${esc(specUrl)}" target="_blank" rel="noopener noreferrer" data-ext-link="1">${esc(svc.specRelativeDir)} ↗</a>`
+          : esc(svc.specRelativeDir);
+        const selectBtnHtml = multiService
+          ? `<button type="button" class="btn btn-secondary btn-sm ${isSelected ? "active" : ""}" aria-pressed="${isSelected ? "true" : "false"}" data-select-service="${esc(svc.serviceId)}">${isSelected ? "Selected ✓" : "Filter to Run"}</button>`
+          : "";
+        const endpointBadge = renderEndpointBadge(svc.armBaseUrl);
+        return `
+          <div class="service-card ${isSelected ? "selected" : ""}" data-service-id="${esc(svc.serviceId)}">
+            <div class="service-card-top">
+              <div>
+                <div class="service-ns tag-row">
+                  <span>${esc(svc.providerNamespace)}</span>
+                  <span class="version-tag">${esc(svc.apiVersion)}</span>
+                </div>
+                <div class="muted">${specHtml}</div>
+              </div>
+              ${endpointBadge || selectBtnHtml ? `<div class="tag-row">${endpointBadge}${selectBtnHtml}</div>` : ""}
+            </div>
+            <div class="service-metrics">
+              <div class="mini-metric">
+                <div class="mini-metric-label">Operations</div>
+                ${renderMetricCounts(operationCounts, outcomes.discovered, "operations", svc.serviceId)}
+              </div>
+              <div class="mini-metric">
+                <div class="mini-metric-label">Discrepancies</div>
+                ${renderMetricCounts(discrepancyCounts, findings.total, "discrepancies", svc.serviceId)}
+              </div>
+              <div class="mini-metric">
+                <div class="mini-metric-label">Run metrics</div>
+                <dl class="metric-counts">
+                  <div><dt>Status:</dt> <dd>${renderRunStatus(svc.runStatus)}</dd></div>
+                  <div><dt>${durationLabel}:</dt> <dd>${metricValue(metrics?.elapsedSeconds, " s", "Not recorded")}</dd></div>
+                  ${renderTokenMetric(metrics)}
+                  <div><dt>${hasRunStart ? "Run start" : "Report date"}:</dt> <dd>${esc(runDateText)}</dd></div>
+                  <div><dt>Region:</dt> <dd>${esc(svc.region || "Not recorded")}</dd></div>
+                </dl>
+              </div>
+            </div>
+            <div class="service-footer">
+              <span>Test RG: <strong>${esc(svc.rgCleanupStatus || "n/a")}</strong></span>
+              <span>${Number(svc.generatedExamplesCount) || 0} examples (${Number(svc.oavCompleteExamplesCount) || 0} OAV-ready)</span>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    grid.querySelectorAll("[data-metric-tab]").forEach((row) => {
+      row.addEventListener("click", (event) => {
+        event.stopPropagation();
+        state.selectedServiceId = row.dataset.metricService;
+        showFilteredDetails(row.dataset.metricTab, row.dataset.metricFilter);
+      });
+    });
+
+    grid.querySelectorAll("[data-ext-link]").forEach((link) => {
+      link.addEventListener("click", (ev) => ev.stopPropagation());
+    });
+
+    if (multiService) {
+      grid.querySelectorAll("[data-select-service]").forEach((btn) => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const id = btn.getAttribute("data-select-service");
+          state.selectedServiceId = state.selectedServiceId === id ? "all" : id;
+          resetPaginationPages();
+          renderAll();
+        });
+      });
+      grid.querySelectorAll(".service-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const id = card.getAttribute("data-service-id");
+          state.selectedServiceId = state.selectedServiceId === id ? "all" : id;
+          resetPaginationPages();
+          renderAll();
+        });
+      });
+    }
+  }
+
+  function metricValue(value, unit, unavailable = "Not recorded / unavailable") {
+    return typeof value === "number" && Number.isFinite(value)
+      ? esc(value.toLocaleString(undefined, { maximumFractionDigits: 3 })) + (unit || "")
+      : unavailable;
+  }
+
+  function renderTokenMetric(metrics) {
+    const { inputTokens, outputTokens, cacheReadTokens, tokenMeasurementPartial,
+      tokenMeasurementScope, tokenMeasurementReason } = metrics ?? {};
+    const hasInput = Number.isFinite(inputTokens);
+    const hasOutput = Number.isFinite(outputTokens);
+    const hasCacheReads = Number.isFinite(cacheReadTokens);
+    const hasCounts = hasInput || hasOutput || hasCacheReads;
+    const isPartial = hasCounts && (tokenMeasurementPartial || !hasInput || !hasOutput);
+    const value = hasInput && hasOutput ? metricValue(inputTokens + outputTokens)
+      : hasInput ? metricValue(inputTokens, " input")
+      : hasOutput ? metricValue(outputTokens, " output")
+      : hasCacheReads ? metricValue(cacheReadTokens, " cache reads")
+      : "Not recorded";
+    const detail = [
+      tokenMeasurementScope,
+      hasCacheReads ? "Cache reads: " + cacheReadTokens.toLocaleString() : "",
+      tokenMeasurementReason,
+    ].filter(Boolean).join(" ");
+    return `<div><dt>Copilot tokens${isPartial ? " (partial)" : ""}:</dt>
+      <dd${detail ? ` title="${esc(detail)}"` : ""}>${value}</dd></div>`;
+  }
+
+  function matchesOperationStatus(operation, filter) {
+    if (filter === "not-run") return !wasAttempted(operation);
+    if (filter === "passed-any") {
+      return wasAttempted(operation) && ["passed", "passed_with_mismatch"].includes(operation.status);
+    }
+    if (filter === "unresolved") {
+      return wasAttempted(operation) && !["passed", "passed_with_mismatch", "failed_service_error"].includes(operation.status);
+    }
+    if (filter === "failed_service_error") {
+      return operation.status === filter && wasAttempted(operation);
+    }
+    return filter === "all" || operation.status === filter;
+  }
+
+  function renderOverview(services) {
+    const findings = services.flatMap((service) =>
+      service.discrepancies.map((item, index) => ({ service, item, index })));
+    const operations = services.flatMap((service) =>
+      service.operations.map((item) => ({ service, item })));
+    const groups = [
+      ["error discrepancies", "discrepancies", "blocking", findings.filter(({ item }) => item.severity === "blocking")],
+      ["warning discrepancies", "discrepancies", "warning", findings.filter(({ item }) => item.severity === "warning")],
+      ["failed operations", "operations", "failed_service_error", operations.filter(({ item }) => matchesOperationStatus(item, "failed_service_error"))],
+      ["skipped or not-run operations", "operations", "not-run", operations.filter(({ item }) => matchesOperationStatus(item, "not-run"))],
+    ].filter(([, , , items]) => items.length);
+
+    document.getElementById("overviewHighlights").innerHTML = groups.length
+      ? `<div class="overview-highlights">${groups.map(([label, tab, filter, items]) => `<section class="priority-card" data-priority-kind="${filter}">
+          <h3>Review ${label} <span class="priority-count">${items.length}</span></h3>
+          <ul>${items.slice(0, 3).map(({ service, item, index }) => {
+            const runLabel = services.length > 1
+              ? service.providerNamespace + " " + service.apiVersion +
+                (service.dashboard?.runId ? " · " + service.dashboard.runId : "")
+              : "";
+            const detailLabel = [item.ruleId, runLabel].filter(Boolean).join(" · ");
+            return `<li><button type="button" class="op-link-btn priority-item" data-priority-service="${esc(service.serviceId)}"
+              data-priority-operation="${esc(item.operationId)}"${index === undefined ? "" : ` data-priority-finding="${index}"`}>
+              <span><strong>${esc(item.operationId)}</strong>${detailLabel ? `<small>${esc(detailLabel)}</small>` : ""}</span>
+              <span class="priority-arrow" aria-hidden="true">→</span>
+            </button></li>`;
+          }).join("")}</ul>
+          <button type="button" class="op-link-btn priority-all" data-overview-tab="${tab}" data-overview-filter="${filter}">
+            View all ${label} <span aria-hidden="true">→</span></button>
+        </section>`).join("")}</div>`
+      : "<p>No errors, warnings, failed probes, or coverage gaps in the selected runs.</p>";
+  }
+
+  function getRequestPayloads(operation) {
+    if (operation.sentRequests?.some((request) => request.responses?.length)) {
+      return operation.sentRequests.filter((request) => request.responses?.length);
+    }
+    return operation.examples.map(({ name, content }) => ({
+      name, parameters: content?.parameters, responses: content?.responses, fromExample: true,
+    }));
+  }
+
+  function getOperationExamples(operation) {
+    const generated = operation.examples.map(({ name, content }) => ({
+      name, content, label: "Generated from live response",
+    }));
+    const references = (operation.referenceExamples ?? []).map(({ name, file }) => ({
+      name, file, label: "TypeSpec reference",
+    }));
+    const observed = !generated.length && operation.sentRequests?.find((request) => request.responses?.length);
+    const drafts = observed ? [{
+      name: observed.name, label: "Draft from live payloads — not validated",
+      content: { parameters: observed.parameters, responses: observed.responses },
+    }] : [];
+    return [...references, ...generated, ...drafts];
+  }
+
+  function isCrossProviderOperation(service, operation) {
+    const provider = /^([\w-]+(?:\.[\w-]+)+)\//.exec(operation?.resourceType || "")?.[1];
+    return Boolean(provider && provider.toLowerCase() !== service.providerNamespace.toLowerCase());
+  }
+
+  function operationDetails(service, operation) {
+    const blocker = operation.blockerReason?.trim();
+    if (operation.status === "failed_service_error") {
+      const failedProbe = operation.sentRequests?.findLast((probe) => probe.succeeded === false);
+      const failedResponse = failedProbe?.responses?.findLast((response) => response.status >= 400);
+      const error = failedResponse?.body?.error;
+      const errorText = [error?.code, error?.message]
+        .filter((value) => typeof value === "string" && value.trim()).join(": ");
+      if (errorText) return `HTTP ${failedResponse.status}: ${errorText}`;
+      if (blocker) return blocker;
+      const status = failedResponse?.status ?? operation.lastHttpStatus;
+      return status >= 400 ? `HTTP ${status} (no error detail recorded)` : "No error detail recorded";
+    }
+    if (operation.status === "passed_with_mismatch") {
+      const findings = service.discrepancies.filter((finding) => finding.operationId === operation.operationId);
+      const first = findings[0];
+      if (!first) return "No discrepancy detail recorded";
+      const note = first.ruleId === "SCHEMA-RESPONSE-DRIFT" && first.actualWireBehavior
+        ? first.actualWireBehavior
+        : first.summary;
+      return findings.length > 1 ? `${note} (+${findings.length - 1} more)` : note;
+    }
+    if (operation.status === "skipped" || operation.status === "blocked") {
+      return blocker || "No reason recorded";
+    }
+    return blocker || "";
+  }
+
+  function renderOperationsTable(services) {
+    const search = document.getElementById("opSearchInput").value.trim().toLowerCase();
+    const statusFilter = document.getElementById("opStatusFilter").value;
+    const methodFilter = document.getElementById("opMethodFilter").value;
+
+    const rows = [];
+    for (const svc of services) {
+      for (const op of svc.operations) {
+        if (!matchesOperationStatus(op, statusFilter)) continue;
+        if (methodFilter !== "all" && op.method !== methodFilter) continue;
+        const details = operationDetails(svc, op);
+        if (search) {
+          const hay =
+            `${svc.providerNamespace} ${op.operationId} ${op.pathTemplate} ${op.sourceLabel || ""} ${op.resourceType} ${details}`.toLowerCase();
+          if (!hay.includes(search)) continue;
+        }
+        rows.push({ svc, op, details });
+      }
+    }
+
+    const { key, descending } = state.operationSort;
+    if (key) {
+      rows.sort(({ op: a, details: detailsA }, { op: b, details: detailsB }) => {
+        const left = key === "details" ? detailsA : a[key];
+        const right = key === "details" ? detailsB : b[key];
+        const order = key === "discrepancyCount"
+          ? (left ?? 0) - (right ?? 0)
+          : String(left ?? "").localeCompare(String(right ?? ""), undefined, { numeric: true });
+        return descending ? -order : order;
+      });
+    }
+    document.getElementById("opsTabCount").textContent = String(rows.length);
+
+    const tbody = document.getElementById("operationsTableBody");
+    const pageMeta = paginateItems(rows, "operations");
+    renderPaginationBar("operationsPagination", "operations", pageMeta, () =>
+      renderOperationsTable(getScopedServices()),
+    );
+    if (rows.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="7" class="muted">No operations match the active filters.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = pageMeta.pageItems
+      .map(({ svc, op, details }) => {
+        const srcUrl = safeHttpsUrl(op.githubSourceUrl);
+        const sourceCell = srcUrl
+          ? `<a href="${esc(srcUrl)}" target="_blank" rel="noopener noreferrer" data-ext-link="1"><code>${esc(op.sourceLabel)}</code></a>`
+          : op.sourceLabel
+            ? `<code>${esc(op.sourceLabel)}</code>`
+            : "-";
+
+        return `
+          <tr class="clickable-row${isCrossProviderOperation(svc, op) ? " external-operation" : ""}" data-svc="${esc(svc.serviceId)}" data-op="${esc(op.operationId)}">
+            <td>${statusBadgeHtml(op.status)}</td>
+            <td>${op.discrepancyCount > 0 ? `<span class="badge badge-warning">${Number(op.discrepancyCount)}</span>` : '<span class="muted">0</span>'}</td>
+            <td>
+              <button type="button" class="op-link-btn" data-open-svc="${esc(svc.serviceId)}" data-open-op="${esc(op.operationId)}"><strong><code>${esc(op.operationId)}</code></strong></button>
+              ${isCrossProviderOperation(svc, op) ? '<span class="badge badge-neutral">External provider</span>' : ""}
+              ${services.length > 1 ? `<div class="muted">${esc(svc.providerNamespace)} · ${esc(svc.apiVersion)}${svc.dashboard?.runId ? " · " + esc(svc.dashboard.runId) : ""}</div>` : ""}
+            </td>
+            <td>${details ? `<span class="operation-details-summary" title="${esc(details)}">${esc(details)}</span>` : '<span class="muted">-</span>'}</td>
+            <td><span class="verb verb-${esc(op.method)}">${esc(op.method)}</span></td>
+            <td><code class="route-code operation-route" title="${esc(op.pathTemplate)}"><bdi dir="ltr">${op.pathTemplate.split(/(\{[^{}]+\})/g).map((part, i) =>
+              i % 2 ? `<span class="route-parameter">${esc(part)}</span>` : esc(part)
+            ).join("")}</bdi></code></td>
+            <td>${sourceCell}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    tbody.querySelectorAll("[data-ext-link]").forEach((link) => {
+      link.addEventListener("click", (ev) => ev.stopPropagation());
+    });
+
+    tbody.querySelectorAll("[data-open-op]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        openOperationDrawer(
+          btn.getAttribute("data-open-svc"),
+          btn.getAttribute("data-open-op"),
+          btn,
+        );
+      });
+    });
+
+    tbody.querySelectorAll("tr.clickable-row").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        const rowBtn = tr.querySelector("[data-open-op]");
+        openOperationDrawer(tr.getAttribute("data-svc"), tr.getAttribute("data-op"), rowBtn);
+      });
+    });
+  }
+
+  function scenarioStatusBadge(status) {
+    const tone = status === "Failed" ? "blocking" : status === "Passed" ? "passed"
+      : status === "Passed with mismatches" ? "warning" : "neutral";
+    return `<span class="badge badge-${tone}">${esc(status)}</span>`;
+  }
+
+  const scenarioOpenState = new WeakMap();
+
+  function scenarioStepsHtml(svc, steps) {
+    return `<ol>${steps.map(({ step, external }) => `<li${step.dependencyAction || external ? ' class="external-operation"' : ""}>
+      ${step.operationId ? `<button type="button" class="op-link-btn"
+        data-scenario-service="${esc(svc.serviceId)}" data-scenario-operation="${esc(step.operationId)}"
+        ${step.probe !== undefined ? `data-scenario-probe="${esc(step.probe)}"` : ""}><strong>${esc(step.operationId)}</strong></button>`
+        : `<strong>${esc(step.dependencyAction)}</strong>`}
+      ${step.dependencyAction ? '<span class="badge badge-neutral">Dependency</span>'
+        : external ? '<span class="badge badge-neutral">External provider</span>' : ""}
+      ${scenarioStatusBadge(step.status)}
+      ${step.httpStatus !== undefined ? `<span class="muted">HTTP ${esc(step.httpStatus)}</span>` : ""}
+      <p>${esc(step.expectation)}</p>
+      ${step.note ? `<p class="muted">${esc(step.note)}</p>` : ""}
+    </li>`).join("")}</ol>`;
+  }
+
+  function getScenarioSteps(svc, scenario) {
+    return scenario.steps.map((step) => ({
+      step,
+      external: isCrossProviderOperation(svc, svc.operations.find((op) => op.operationId === step.operationId)),
+    }));
+  }
+
+  function renderScenarios(services) {
+    const entries = services.flatMap((svc) => (svc.scenarios ?? []).map((scenario) => ({ svc, scenario })));
+    document.getElementById("scenariosTabCount").textContent = String(entries.length);
+    const list = document.getElementById("scenarioList");
+    list.innerHTML = entries.map(({ svc, scenario }) => {
+      const steps = getScenarioSteps(svc, scenario);
+      const externalOnly = steps.length > 0 && steps.every(({ step, external }) => step.dependencyAction || external);
+      const tag = steps.every(({ step }) => step.dependencyAction) ? "Dependency only"
+        : steps.every(({ external }) => external) ? "External only" : "Dependencies / external";
+      const open = scenarioOpenState.get(scenario) ?? !externalOnly;
+      return `<details class="scenario-card${externalOnly ? " external-operation" : ""}"${open ? " open" : ""}>
+        <summary><strong>${esc(scenario.name)}</strong>
+          ${externalOnly ? `<span class="badge badge-neutral">${tag}</span>` : ""}
+          ${scenarioStatusBadge(scenario.status)}</summary>
+        ${services.length > 1 ? `<p class="muted">${esc(svc.providerNamespace)} · ${esc(svc.apiVersion)} · ${esc(svc.dashboard?.runId || "Run ID not recorded")}</p>` : ""}
+        ${scenarioStepsHtml(svc, steps)}
+      </details>`;
+    }).join("") || '<p class="muted">No scenario checks were recorded for the selected runs.</p>';
+    list.querySelectorAll(".scenario-card").forEach((card, index) => {
+      card.addEventListener("toggle", () => scenarioOpenState.set(entries[index].scenario, card.open));
+    });
+  }
+
+  function scenarioTags(service, operationId) {
+    return (service?.scenarios ?? []).flatMap((scenario, index) =>
+      scenario.steps.some((step) => step.operationId === operationId)
+        ? [`<span class="source-ref-pill"><button type="button" class="source-ref-switch"
+            data-open-scenario="${index}" data-scenario-service="${esc(service.serviceId)}">
+            <span class="source-ref-role">Scenario</span><span>${esc(scenario.name)}</span>
+          </button></span>`]
+        : []).join("");
+  }
+
+  function populateDiscrepancyRuleOptions(services) {
+    const select = document.getElementById("discRuleFilter");
+    const prev = select.value;
+    const rules = new Set();
+    for (const s of services) {
+      for (const d of s.discrepancies) {
+        rules.add(d.ruleId);
+      }
+    }
+    select.innerHTML =
+      '<option value="all">All Rules</option>' +
+      [...rules]
+        .sort()
+        .map((r) => `<option value="${esc(r)}">${esc(r)}</option>`)
+        .join("");
+    if ([...rules].includes(prev)) {
+      select.value = prev;
+    }
+  }
+
+  function getNormalizedSourceRefs(d) {
+    const refs =
+      Array.isArray(d.sourceRefs) && d.sourceRefs.length > 0
+        ? d.sourceRefs
+        : d.sourceLabel
+          ? [
+              {
+                role: "operation",
+                symbol: d.operationId,
+                sourceLabel: d.sourceLabel,
+                githubSourceUrl: d.githubSourceUrl,
+              },
+            ]
+          : [];
+    return refs.slice(0, 6);
+  }
+
+  function findDefaultSnippetIndex(refs) {
+    const idx = refs.findIndex(
+      (r) => r.snippet && Array.isArray(r.snippet.lines) && r.snippet.lines.length > 0,
+    );
+    return idx >= 0 ? idx : 0;
+  }
+
+  function renderSourceRefChipsHtml(d, groupId, activeIdx, service, linkOperation = false) {
+    const refs = getNormalizedSourceRefs(d);
+    const roleLabelMap = {
+      definition: "Type Definition",
+      property: "Property",
+      operation: "Operation",
+    };
+    const hasAnySnippet = refs.some(
+      (r) => r.snippet && Array.isArray(r.snippet.lines) && r.snippet.lines.length > 0,
+    );
+    const chipsHtml = refs
+      .map((ref, idx) => {
+        const role = ref.role || "operation";
+        const roleLabel = roleLabelMap[role] || role;
+        const url = safeHttpsUrl(ref.githubSourceUrl);
+        const isActive = hasAnySnippet && idx === activeIdx;
+        const hasSnippet = Boolean(
+          ref.snippet && Array.isArray(ref.snippet.lines) && ref.snippet.lines.length > 0,
+        );
+        const label = `<span class="source-ref-role">${esc(roleLabel)}</span><code>${esc(ref.symbol || d.operationId)}</code>`;
+        const opensOperation = role === "operation" && linkOperation;
+        const snippetButton = hasSnippet && !opensOperation
+          ? `<button type="button" class="source-ref-switch" data-snippet-group="${esc(groupId)}" data-snippet-idx="${idx}" aria-pressed="${isActive ? "true" : "false"}" title="Display ${esc(roleLabel)} TypeSpec snippet">${label}</button>`
+          : "";
+        const switchHtml = opensOperation
+          ? `<button type="button" class="source-ref-switch" data-disc-open-svc="${esc(d.serviceId)}" data-disc-open-op="${esc(d.operationId)}" title="Open operation details">${label}</button>`
+          : snippetButton || `<span class="source-ref-label">${label}</span>`;
+        const fileLinkHtml = ref.sourceLabel
+          ? url
+            ? `<a class="source-ref-file-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(ref.sourceLabel)} on GitHub">${esc(ref.sourceLabel)} ↗</a>`
+            : `<span class="source-ref-file-label">${esc(ref.sourceLabel)}</span>`
+          : "";
+        return `<span class="source-ref-pill role-${esc(role)}${isActive && !opensOperation ? " active" : ""}">${switchHtml}${fileLinkHtml}</span>`;
+      })
+      .join("");
+    const tags = chipsHtml + scenarioTags(service, d.operationId);
+    return tags ? `<div class="source-refs-row">${tags}</div>` : "";
+  }
+
+  function renderSnippetInnerHtml(snippet) {
+    if (!snippet || !Array.isArray(snippet.lines) || snippet.lines.length === 0) {
+      return "";
+    }
+    const { startLine, highlightLine, lines } = snippet;
+    const rowsHtml = lines
+      .map((lineText, idx) => {
+        const lineNum = Number(startLine) + idx;
+        const isHl = lineNum === Number(highlightLine);
+        return `<div class="tsp-snippet-line${isHl ? " highlight" : ""}"><span class="tsp-snippet-ln">${lineNum}</span><span>${esc(lineText)}</span></div>`;
+      })
+      .join("");
+    return `<div class="tsp-snippet" aria-label="TypeSpec source excerpt">${rowsHtml}</div>`;
+  }
+
+  function renderTypeSpecSnippetHtml(d, groupId, activeIdx) {
+    const refs = getNormalizedSourceRefs(d);
+    const activeRef = refs[activeIdx];
+    const inner = renderSnippetInnerHtml(activeRef?.snippet);
+    if (!inner && !refs.some((r) => r.snippet && r.snippet.lines?.length > 0)) {
+      return "";
+    }
+    return `<div class="tsp-snippet-slot" data-snippet-slot="${esc(groupId)}">${inner}</div>`;
+  }
+
+  function bindSourceRefSwitchers(rootEl, groupMap) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll("[data-snippet-group]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const groupId = btn.getAttribute("data-snippet-group");
+        const idx = Number(btn.getAttribute("data-snippet-idx"));
+        const d = groupMap.get(groupId);
+        if (!d || !Number.isInteger(idx)) return;
+        const refs = getNormalizedSourceRefs(d);
+        const chosen = refs[idx];
+        const slot = rootEl.querySelector(`[data-snippet-slot="${CSS.escape(groupId)}"]`);
+        if (slot) {
+          slot.innerHTML = renderSnippetInnerHtml(chosen?.snippet);
+        }
+        rootEl.querySelectorAll(`[data-snippet-group="${CSS.escape(groupId)}"]`).forEach((b) => {
+          const isMatch = Number(b.getAttribute("data-snippet-idx")) === idx;
+          b.setAttribute("aria-pressed", isMatch ? "true" : "false");
+          const pill = b.closest(".source-ref-pill");
+          if (pill) {
+            pill.classList.toggle("active", isMatch);
+          }
+        });
+      });
+    });
+  }
+
+  function findOperationByIds(serviceId, operationId) {
+    const svc = state.bundle?.services?.find((s) => s.serviceId === serviceId);
+    return svc?.operations?.find((o) => o.operationId === operationId) || null;
+  }
+
+  function normalizeJsonPointerPath(rawPath) {
+    return String(rawPath || "")
+      .replace(/^\$\.?/, "")
+      .replace(/\[(\d+)\]/g, ".$1")
+      .replace(/\.+/g, ".")
+      .replace(/^\.|\.$/g, "");
+  }
+
+  function formatJsonLinesWithPaths(rootValue) {
+    const out = [];
+    const pushLine = (text, pathStr) => {
+      const normalized = normalizeJsonPointerPath(pathStr);
+      out.push({
+        lineNum: out.length + 1,
+        text,
+        path: normalized,
+        lowerPath: normalized.toLowerCase(),
+      });
+    };
+    const isSimple = (v) =>
+      v === null ||
+      typeof v !== "object" ||
+      (Array.isArray(v) ? v.length === 0 : Object.keys(v).length === 0);
+
+    const walk = (val, currentPath, indent, keyPrefix, trailingComma) => {
+      if (isSimple(val)) {
+        const serialized =
+          val === undefined ? "null" : Array.isArray(val) ? "[]" : typeof val === "object" && val !== null ? "{}" : JSON.stringify(val);
+        pushLine(`${indent}${keyPrefix}${serialized}${trailingComma}`, currentPath);
+        return;
+      }
+      if (Array.isArray(val)) {
+        pushLine(`${indent}${keyPrefix}[`, currentPath);
+        for (let i = 0; i < val.length; i++) {
+          const childPath = currentPath ? `${currentPath}.${i}` : String(i);
+          const comma = i < val.length - 1 ? "," : "";
+          walk(val[i], childPath, `${indent}  `, "", comma);
+        }
+        pushLine(`${indent}]${trailingComma}`, "");
+        return;
+      }
+      const entries = Object.entries(val).filter(([, v]) => v !== undefined);
+      if (entries.length === 0) {
+        pushLine(`${indent}${keyPrefix}{}${trailingComma}`, currentPath);
+        return;
+      }
+      pushLine(`${indent}${keyPrefix}{`, currentPath);
+      for (let i = 0; i < entries.length; i++) {
+        const [k, v] = entries[i];
+        const childPath = currentPath ? `${currentPath}.${k}` : k;
+        const comma = i < entries.length - 1 ? "," : "";
+        walk(v, childPath, `${indent}  `, `${JSON.stringify(k)}: `, comma);
+      }
+      pushLine(`${indent}}${trailingComma}`, "");
+    };
+
+    walk(rootValue, "", "", "", "");
+    return out;
+  }
+
+  function resolveDiscrepancyExampleTargets(d, exampleContent) {
+    if (!d || !exampleContent || typeof exampleContent !== "object") {
+      return [];
+    }
+    const responsesObj =
+      exampleContent.responses && typeof exampleContent.responses === "object"
+        ? exampleContent.responses
+        : {};
+    const availableStatuses = Object.keys(responsesObj);
+    const ev = d.evidence && typeof d.evidence === "object" ? d.evidence : {};
+
+    let statusCandidate =
+      ev.statusCode ?? ev.initialStatus ?? ev.actualStatusCode ?? ev.status ?? null;
+    if (statusCandidate === null || statusCandidate === undefined) {
+      const m =
+        String(d.specExpectation || "").match(/(?:HTTP|on)\s+(\d{3})\b/i) ||
+        String(d.summary || "").match(/(?:HTTP|on)\s+(\d{3})\b/i);
+      if (m) statusCandidate = m[1];
+    }
+    const statusStr = statusCandidate !== null && statusCandidate !== undefined ? String(statusCandidate) : null;
+    const targetStatuses =
+      statusStr && availableStatuses.includes(statusStr)
+        ? [statusStr]
+        : availableStatuses.length > 0
+          ? availableStatuses
+          : statusStr
+            ? [statusStr]
+            : [];
+
+    const paramsObj =
+      exampleContent.parameters && typeof exampleContent.parameters === "object"
+        ? exampleContent.parameters
+        : {};
+    const bodyParamKey = Object.keys(paramsObj).find(
+      (k) => paramsObj[k] && typeof paramsObj[k] === "object" && !Array.isArray(paramsObj[k]),
+    );
+
+    const targets = [];
+    const seen = new Set();
+    const addTarget = (pathStr, caseInsensitive = false) => {
+      const norm = normalizeJsonPointerPath(pathStr);
+      if (!norm) return;
+      const key = `${caseInsensitive ? norm.toLowerCase() : norm}::${caseInsensitive}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      targets.push({ path: norm, lowerPath: norm.toLowerCase(), caseInsensitive });
+    };
+
+    const rule = d.ruleId;
+    if (rule === "SCHEMA-RESPONSE-DRIFT") {
+      const issues = Array.isArray(ev.issues) ? ev.issues : [];
+      if (issues.length > 0) {
+        for (const issue of issues) {
+          const rawP = normalizeJsonPointerPath(issue?.path);
+          if (!rawP) continue;
+          for (const st of targetStatuses) {
+            if (rawP === "response.body") {
+              addTarget(`responses.${st}.body`);
+            } else if (rawP.startsWith("response.body.")) {
+              addTarget(`responses.${st}.body.${rawP.slice("response.body.".length)}`);
+            } else if (rawP === "response.headers") {
+              addTarget(`responses.${st}.headers`);
+            } else if (rawP.startsWith("response.headers.")) {
+              addTarget(`responses.${st}.headers.${rawP.slice("response.headers.".length)}`, true);
+            } else if (rawP.startsWith("request.body.") && bodyParamKey) {
+              addTarget(`parameters.${bodyParamKey}.${rawP.slice("request.body.".length)}`);
+            } else {
+              addTarget(`responses.${st}.body.${rawP}`);
+            }
+          }
+        }
+      } else {
+        for (const st of targetStatuses) {
+          addTarget(`responses.${st}.body`);
+        }
+      }
+    } else if (rule === "LRO-HEADER-DRIFT" || rule === "LRO-UNDECLARED") {
+      const pollingOrder = ["azure-asyncoperation", "operation-location", "location"];
+      const declaredLower = Array.isArray(ev.declaredHeaders)
+        ? ev.declaredHeaders.map((h) => String(h).toLowerCase())
+        : [];
+      for (const st of targetStatuses) {
+        const hdrs =
+          responsesObj[st] && typeof responsesObj[st].headers === "object" && responsesObj[st].headers
+            ? responsesObj[st].headers
+            : null;
+        let matchedAny = false;
+        if (hdrs) {
+          const lowerKeys = Object.keys(hdrs).map((k) => k.toLowerCase());
+          // Prioritize unexpected polling header first, then any present polling header.
+          const prioritized = [
+            ...pollingOrder.filter((h) => lowerKeys.includes(h) && !declaredLower.includes(h)),
+            ...pollingOrder.filter((h) => lowerKeys.includes(h)),
+          ];
+          for (const h of prioritized) {
+            addTarget(`responses.${st}.headers.${h}`, true);
+            matchedAny = true;
+            if (rule === "LRO-HEADER-DRIFT") break;
+          }
+          if (!matchedAny) {
+            addTarget(`responses.${st}.headers`);
+            matchedAny = true;
+          }
+        }
+        if (rule === "LRO-UNDECLARED") {
+          const bodyObj = responsesObj[st]?.body;
+          if (bodyObj && typeof bodyObj === "object" && bodyObj.properties?.provisioningState !== undefined) {
+            addTarget(`responses.${st}.body.properties.provisioningState`);
+            matchedAny = true;
+          }
+        }
+        if (!matchedAny) {
+          addTarget(`responses.${st}`);
+        }
+      }
+    } else if (rule === "STATUS-CODE-DRIFT") {
+      for (const st of targetStatuses) {
+        addTarget(`responses.${st}`);
+      }
+    } else if (rule === "PAGEABLE-CONTRACT-DRIFT") {
+      const itemName = ev.declaredPageable?.itemName || "value";
+      for (const st of targetStatuses) {
+        const bodyObj = responsesObj[st]?.body;
+        if (bodyObj && typeof bodyObj === "object" && "nextLink" in bodyObj) {
+          addTarget(`responses.${st}.body.nextLink`);
+        } else if (bodyObj && typeof bodyObj === "object" && itemName in bodyObj) {
+          addTarget(`responses.${st}.body.${itemName}`);
+        } else {
+          addTarget(`responses.${st}.body`);
+        }
+      }
+    } else if (rule === "PROVISIONING-STATE-DRIFT") {
+      for (const st of targetStatuses) {
+        addTarget(`responses.${st}.body.properties.provisioningState`);
+      }
+    } else if (rule === "ROUNDTRIP-MUTABILITY-DRIFT") {
+      const dropped = Array.isArray(ev.droppedProperties) ? ev.droppedProperties : [];
+      for (const prop of dropped) {
+        if (bodyParamKey) {
+          addTarget(`parameters.${bodyParamKey}.${prop}`);
+        }
+        for (const st of targetStatuses) {
+          addTarget(`responses.${st}.body.${prop}`);
+        }
+      }
+    }
+
+    return targets;
+  }
+
+  function centerPinnedLineInCodeBox(codeBox, pinnedIdx = 0) {
+    if (!codeBox) return;
+    const pinnedEls = [...codeBox.querySelectorAll(".json-line.highlight")];
+    if (pinnedEls.length === 0) return;
+    const target = pinnedEls[pinnedIdx % pinnedEls.length];
+    const targetTop = Math.max(
+      0,
+      target.offsetTop - Math.round((codeBox.clientHeight - target.offsetHeight) / 2),
+    );
+    codeBox.scrollTop = targetTop;
+  }
+
+  function centerPinnedLinesInPanel(panelEl) {
+    if (!panelEl) return;
+    panelEl.querySelectorAll(".json-code-view.has-pinned").forEach((codeBox) => {
+      centerPinnedLineInCodeBox(codeBox, 0);
+    });
+  }
+
+  function renderInlineExamplesHtml(examples, discrepancy) {
+    return examples
+      .map((ex, exIdx) => {
+        const obsCodes =
+          Array.isArray(ex.observedStatusCodes) && ex.observedStatusCodes.length > 0
+            ? ex.observedStatusCodes.join(", ")
+            : "";
+        const oavBadge =
+          ex.oavComplete === false
+            ? `<span class="badge badge-neutral">Wire-Subset${obsCodes ? ` [${esc(obsCodes)}]` : ""}</span>`
+            : obsCodes
+              ? `<span class="badge badge-passed">OAV-Complete [${esc(obsCodes)}]</span>`
+              : "";
+        const lines = formatJsonLinesWithPaths(ex.content);
+        const targets = resolveDiscrepancyExampleTargets(discrepancy, ex.content);
+        const pinnedLines = [];
+        const rowsHtml = lines
+          .map((ln) => {
+            const isPinned =
+              ln.path.length > 0 &&
+              targets.some((t) =>
+                t.caseInsensitive ? ln.lowerPath === t.lowerPath : ln.path === t.path,
+              );
+            if (isPinned) {
+              pinnedLines.push({ lineNum: ln.lineNum, path: ln.path });
+            }
+            return `<div class="json-line${isPinned ? " highlight" : ""}" data-json-line="${ln.lineNum}"><span class="json-ln">${ln.lineNum}</span><span>${esc(ln.text)}</span></div>`;
+          })
+          .join("");
+        const pinSummary =
+          pinnedLines.length > 0
+            ? `<button type="button" class="pin-jump-btn" data-pin-jump="${exIdx}" data-pin-cursor="0" title="Center pinned discrepancy line in view">Pinned: L${pinnedLines[0].lineNum}${pinnedLines.length > 1 ? ` (+${pinnedLines.length - 1})` : ""} · <code>${esc(pinnedLines[0].path)}</code></button>`
+            : "";
+        return `
+          <div class="disc-inline-example-item" data-example-item="${exIdx}">
+            <div class="disc-inline-example-header">
+              <span>Redacted Live Example: <code>${esc(ex.name)}.json</code></span>
+              <span class="disc-inline-example-badges">${pinSummary}${oavBadge}</span>
+            </div>
+            <div class="json-code-view${pinnedLines.length > 0 ? " has-pinned" : ""}" aria-label="Redacted live example JSON">${rowsHtml}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderAiReview(review) {
+    const labels = new Map([
+      ["confirmed", "Confirmed"],
+      ["expected behavior", "Expected behavior"],
+      ["needs investigation", "Needs investigation"],
+    ]);
+    const disposition = labels.get(review?.disposition);
+    const source = safeHttpsUrl(review?.sourceUrl);
+    return `<section class="disc-ai-review" aria-label="AI review">
+      <div><strong>AI review</strong> <span class="badge badge-neutral">${esc(disposition ?? "Not yet reviewed")}</span></div>
+      ${disposition ? `<p>${esc(review.rationale)}</p>
+        ${review.nextStep ? `<p><strong>Suggested next step:</strong> ${esc(review.nextStep)}</p>` : ""}
+        ${source ? `<a href="${esc(source)}" target="_blank" rel="noopener noreferrer">Review source ↗</a>` : ""}` : ""}
+    </section>`;
+  }
+
+  function renderDiscrepancies(services) {
+    const catSelect = document.getElementById("discCategoryFilter");
+    const previousCategory = catSelect.value;
+    const ruleFilter = document.getElementById("discRuleFilter").value;
+    const sevFilter = document.getElementById("discSeverityFilter").value;
+
+    const catCounts = new Map(API_QUALITY_CATEGORY_ORDER.map((category) => [category, 0]));
+    const matches = [];
+    for (const s of services) {
+      for (const d of s.discrepancies) {
+        const cat = d.category || "Inconsistency Between API Behavior and API Spec";
+        if (ruleFilter !== "all" && d.ruleId !== ruleFilter) continue;
+        if (sevFilter !== "all" && d.severity !== sevFilter) continue;
+        catCounts.set(cat, (catCounts.get(cat) ?? 0) + 1);
+        matches.push({ category: cat, discrepancy: d });
+      }
+    }
+
+    const categories = [...catCounts].filter(([, count]) => count > 0);
+    const categoryFilter = catCounts.get(previousCategory) > 0 ? previousCategory : "all";
+    catSelect.innerHTML = '<option value="all">All API Quality Categories</option>' +
+      categories.map(([category]) => `<option value="${esc(category)}">${esc(category)}</option>`).join("");
+    catSelect.value = categoryFilter;
+    const list = matches
+      .filter(({ category }) => categoryFilter === "all" || category === categoryFilter)
+      .map(({ discrepancy }) => discrepancy);
+
+    const catCardsEl = document.getElementById("discCategoryCards");
+    if (catCardsEl) {
+      catCardsEl.classList.toggle("hidden", categories.length === 0);
+      catCardsEl.innerHTML = categories
+        .map(([catName, count]) => {
+          const isActive = categoryFilter === catName;
+          return `
+            <button
+              type="button"
+              class="cat-card ${isActive ? "active" : ""}"
+              data-disc-cat="${esc(catName)}"
+              aria-pressed="${isActive ? "true" : "false"}"
+            >
+              <div class="cat-card-label">${esc(catName)}</div>
+              <div class="cat-card-count">${Number(count) || 0}</div>
+            </button>
+          `;
+        })
+        .join("");
+      catCardsEl.querySelectorAll("[data-disc-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const clicked = btn.getAttribute("data-disc-cat");
+          if (catSelect) {
+            catSelect.value = catSelect.value === clicked ? "all" : clicked;
+          }
+          resetPaginationPages("discrepancies");
+          renderDiscrepancies(getScopedServices());
+        });
+      });
+    }
+
+    document.getElementById("discTabCount").textContent = String(list.length);
+    const container = document.getElementById("discrepanciesList");
+    const pageMeta = paginateItems(list, "discrepancies");
+    renderPaginationBar("discrepanciesPagination", "discrepancies", pageMeta, () =>
+      renderDiscrepancies(getScopedServices()),
+    );
+    if (list.length === 0) {
+      container.innerHTML =
+        '<div class="muted">No behavioral discrepancies detected for the selected service/filter scope.</div>';
+      return;
+    }
+
+    const snippetGroupMap = new Map();
+    const serviceById = new Map(services.map((service) => [service.serviceId, service]));
+    container.innerHTML = pageMeta.pageItems
+      .map((d, idx) => {
+        const groupId = `disc-page-${pageMeta.page}-${idx}`;
+        snippetGroupMap.set(groupId, d);
+        const refs = getNormalizedSourceRefs(d);
+        const defaultIdx = findDefaultSnippetIndex(refs);
+        const cat = d.category || "Inconsistency Between API Behavior and API Spec";
+        const catBadge = d.category
+          ? `<span class="badge badge-category">${esc(d.category)}</span>`
+          : "";
+        const sourceRefsHtml = renderSourceRefChipsHtml(d, groupId, defaultIdx, serviceById.get(d.serviceId), true);
+        const snippetHtml = renderTypeSpecSnippetHtml(d, groupId, defaultIdx);
+        const isInconsistency = cat === "Inconsistency Between API Behavior and API Spec";
+        const op = isInconsistency ? findOperationByIds(d.serviceId, d.operationId) : null;
+        const examples = op && Array.isArray(op.examples) ? op.examples : [];
+        let liveBoxHtml;
+        if (isInconsistency && examples.length > 0) {
+          liveBoxHtml = `
+            <div
+              class="disc-box disc-box-interactive"
+              data-live-example-toggle="${idx}"
+              role="button"
+              tabindex="0"
+              aria-expanded="false"
+              title="Click to show or hide redacted live example"
+            >
+              <div class="disc-box-header">
+                <span class="mini-metric-label">Actual Live Wire Behavior</span>
+                <span class="disc-live-toggle-hint" data-toggle-hint>Show redacted example ▾</span>
+              </div>
+              <div>${esc(d.actualWireBehavior)}</div>
+              <div class="disc-inline-example hidden" data-live-example-panel>
+                ${renderInlineExamplesHtml(examples, d)}
+              </div>
+            </div>
+          `;
+        } else if (isInconsistency && op) {
+          liveBoxHtml = `
+            <div
+              class="disc-box disc-box-interactive"
+              data-disc-open-svc="${esc(d.serviceId)}"
+              data-disc-open-op="${esc(d.operationId)}"
+              role="button"
+              tabindex="0"
+              title="Open sanitized wire trace for this operation"
+            >
+              <div class="disc-box-header">
+                <span class="mini-metric-label">Actual Live Wire Behavior</span>
+                <span class="disc-live-toggle-hint">Inspect wire trace ↗</span>
+              </div>
+              <div>${esc(d.actualWireBehavior)}</div>
+            </div>
+          `;
+        } else {
+          liveBoxHtml = `
+            <div class="disc-box">
+              <div class="mini-metric-label">Actual Live Wire Behavior</div>
+              <div>${esc(d.actualWireBehavior)}</div>
+            </div>
+          `;
+        }
+        return `
+          <article class="disc-card ${esc(d.severity)}">
+            <div class="disc-header">
+              <div>
+                <span class="badge badge-${esc(d.severity)}">${d.severity === "blocking" ? "ERROR" : esc(String(d.severity).toUpperCase())}</span>
+                ${catBadge}
+                <strong><code>${esc(d.ruleId)}</code></strong> —
+                <button type="button" class="op-link-btn" data-disc-open-svc="${esc(d.serviceId)}" data-disc-open-op="${esc(d.operationId)}" title="Inspect live wire exchanges and example"><code>${esc(d.operationId)}</code></button>
+              </div>
+              <span class="version-tag">${esc(d.providerNamespace)} @ ${esc(d.apiVersion)}</span>
+            </div>
+            <div><strong>${esc(d.summary)}</strong></div>
+            ${sourceRefsHtml}
+            <div class="disc-grid">
+              <div class="disc-box">
+                <div class="mini-metric-label">TypeSpec Expectation</div>
+                <div>${esc(d.specExpectation)}</div>
+                ${snippetHtml}
+              </div>
+              ${liveBoxHtml}
+            </div>
+            ${renderAiReview(d.aiReview)}
+          </article>
+        `;
+      })
+      .join("");
+
+    bindSourceRefSwitchers(container, snippetGroupMap);
+
+    container.querySelectorAll("[data-live-example-toggle]").forEach((box) => {
+      const toggle = () => {
+        const panel = box.querySelector("[data-live-example-panel]");
+        const hint = box.querySelector("[data-toggle-hint]");
+        if (!panel) return;
+        const willExpand = panel.classList.contains("hidden");
+        panel.classList.toggle("hidden", !willExpand);
+        box.classList.toggle("expanded", willExpand);
+        box.setAttribute("aria-expanded", willExpand ? "true" : "false");
+        if (hint) {
+          hint.textContent = willExpand
+            ? "Hide redacted example ▴"
+            : "Show redacted example ▾";
+        }
+        if (willExpand) {
+          requestAnimationFrame(() => centerPinnedLinesInPanel(panel));
+        }
+      };
+      box.querySelectorAll("[data-pin-jump]").forEach((jumpBtn) => {
+        jumpBtn.addEventListener("click", (evt) => {
+          evt.stopPropagation();
+          const item = jumpBtn.closest("[data-example-item]");
+          const codeBox = item?.querySelector(".json-code-view");
+          if (!codeBox) return;
+          const pinnedCount = codeBox.querySelectorAll(".json-line.highlight").length;
+          if (pinnedCount === 0) return;
+          const cur = Number(jumpBtn.getAttribute("data-pin-cursor") || "0");
+          const next = pinnedCount > 1 ? (cur + 1) % pinnedCount : 0;
+          jumpBtn.setAttribute("data-pin-cursor", String(next));
+          centerPinnedLineInCodeBox(codeBox, next);
+        });
+      });
+      box.addEventListener("click", (evt) => {
+        if (evt.target instanceof Element && evt.target.closest("[data-live-example-panel]")) {
+          return;
+        }
+        const sel = window.getSelection ? window.getSelection() : null;
+        if (sel && sel.toString().length > 0) {
+          return;
+        }
+        toggle();
+      });
+      box.addEventListener("keydown", (evt) => {
+        if (evt.target !== box) return;
+        if (evt.key === "Enter" || evt.key === " ") {
+          evt.preventDefault();
+          toggle();
+        }
+      });
+    });
+
+    container.querySelectorAll("[data-disc-open-op]").forEach((el) => {
+      const open = () => {
+        openOperationDrawer(
+          el.getAttribute("data-disc-open-svc"),
+          el.getAttribute("data-disc-open-op"),
+          el,
+        );
+      };
+      el.addEventListener("click", open);
+      if (el.tagName !== "BUTTON") {
+        el.addEventListener("keydown", (evt) => {
+          if (evt.key === "Enter" || evt.key === " ") {
+            evt.preventDefault();
+            open();
+          }
+        });
+      }
+    });
+  }
+
+  function setBackgroundInert(inert) {
+    for (const sel of ["header.topbar", "#mainContainer"]) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      if (inert) {
+        el.inert = true;
+        el.setAttribute("inert", "");
+        el.setAttribute("aria-hidden", "true");
+      } else {
+        el.inert = false;
+        el.removeAttribute("inert");
+        el.removeAttribute("aria-hidden");
+      }
+    }
+  }
+
+  function getDrawerFocusableElements() {
+    const drawer = document.getElementById("detailDrawer");
+    if (!drawer || drawer.classList.contains("hidden")) {
+      return [];
+    }
+    return [...drawer.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+  }
+
+  function openOperationDrawer(serviceId, operationId, triggerEl, findingIndex, probeSequence) {
+    const svc = state.bundle.services.find((s) => s.serviceId === serviceId);
+    const op = svc?.operations.find((o) => o.operationId === operationId);
+    if (!svc || !op) return;
+    rememberDrawerView(triggerEl);
+
+    document.getElementById("drawerServiceLabel").textContent =
+      `${svc.providerNamespace} (${svc.apiVersion})`;
+    document.getElementById("drawerOpTitle").textContent = op.operationId;
+
+    const jsonBlock = (value) => `<pre class="code-pre">${esc(JSON.stringify(value ?? null, null, 2))}</pre>`;
+    const payloads = getRequestPayloads(op);
+    const payloadHtml = payloads.length
+      ? payloads.map(({ name, parameters, responses, fromExample, succeeded, sequence }) =>
+          `<details class="drawer-evidence"${sequence !== undefined && sequence === probeSequence ? ' open data-selected-probe="true"' : ""}><summary>${esc(name)}${fromExample ? " · From generated example" : succeeded === false ? " · Probe failed" : ""}</summary>
+            <div class="payload-pair"><div><strong>Request parameters and body</strong>${jsonBlock(parameters)}</div>
+              <div><strong>${fromExample ? "Responses" : "Initial and last observed responses"}</strong>${jsonBlock(responses)}</div></div></details>`
+        ).join("")
+      : '<p class="muted">No sanitized request and response payloads are available.</p>';
+
+    const opDiscrepancies = svc.discrepancies.filter((d, index) =>
+      d.operationId === op.operationId && (findingIndex === undefined || index === findingIndex));
+    const wireHtml =
+      Array.isArray(op.wireSteps) && op.wireSteps.length > 0
+        ? `
+          <h4>Wire HTTP Exchanges (${op.wireSteps.length})</h4>
+          <div class="table-wrap" style="margin-bottom:18px">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Step</th>
+                  <th>Verb</th>
+                  <th>Status</th>
+                  <th>Duration</th>
+                  <th>Sanitized Target Path</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${op.wireSteps
+                  .map(
+                    (ws) => `
+                    <tr>
+                      <td><span class="badge badge-neutral">${esc(ws.step)}</span></td>
+                      <td><span class="verb verb-${esc(ws.method)}">${esc(ws.method)}</span></td>
+                      <td><strong>HTTP ${Number(ws.status)}</strong></td>
+                      <td>${Number(ws.durationMs) || 0} ms</td>
+                      <td><code class="route-code">${esc(ws.sanitizedUrl)}</code></td>
+                    </tr>
+                  `,
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        `
+        : "";
+
+    const exampleEntries = getOperationExamples(op).filter((entry) => entry.label !== "Generated from live response");
+    const exampleHtml =
+      exampleEntries.map(({ name, file, label, content }) => `
+        <details class="drawer-evidence"><summary>${esc(name)} · ${esc(label)}</summary>
+          ${file ? `<p><code>${esc(file)}</code></p>` : ""}
+          ${content ? jsonBlock(content) : ""}
+        </details>`
+      ).join("") + (op.examples.length > 0
+        ? op.examples.map((ex) => {
+              const obsCodes =
+                Array.isArray(ex.observedStatusCodes) && ex.observedStatusCodes.length > 0
+                  ? ex.observedStatusCodes.join(", ")
+                  : "";
+              const missingCodes =
+                Array.isArray(ex.missingDeclaredStatusCodes) &&
+                ex.missingDeclaredStatusCodes.length > 0
+                  ? ex.missingDeclaredStatusCodes.join(", ")
+                  : "";
+              const oavBadge =
+                ex.oavComplete === false
+                  ? `<span class="badge badge-neutral" title="${esc((ex.oavIssues || []).join(" "))}">Wire-Subset [${esc(obsCodes || "partial")}]${missingCodes ? ` · missing declared [${esc(missingCodes)}]` : ""}</span>`
+                  : obsCodes
+                    ? `<span class="badge badge-passed">OAV-Complete [${esc(obsCodes)}]</span>`
+                    : "";
+              return `
+                <details class="drawer-evidence"><summary>Generated from live response: <code>${esc(ex.name)}.json</code> ${oavBadge}</summary>
+                  ${jsonBlock(ex.content)}
+                </details>
+              `;
+            })
+            .join("")
+        : exampleEntries.length ? "" : '<p class="muted">No examples available for this operation.</p>');
+
+    const drawerSnippetGroupMap = new Map();
+    const discHtml =
+      opDiscrepancies.length > 0
+        ? `
+          <h4>${findingIndex === undefined ? `Detected Discrepancies (${opDiscrepancies.length})` : "Selected discrepancy"}</h4>
+          ${opDiscrepancies
+            .map((d, idx) => {
+              const groupId = `drawer-disc-${idx}`;
+              drawerSnippetGroupMap.set(groupId, d);
+              const refs = getNormalizedSourceRefs(d);
+              const defaultIdx = findDefaultSnippetIndex(refs);
+              return `
+              <div class="disc-card ${esc(d.severity)}" style="margin-bottom:10px">
+                ${d.category ? `<span class="badge badge-category">${esc(d.category)}</span> ` : ""}
+                <strong><code>${esc(d.ruleId)}</code></strong>: ${esc(d.summary)}
+                ${renderSourceRefChipsHtml(d, groupId, defaultIdx, svc)}
+                ${renderTypeSpecSnippetHtml(d, groupId, defaultIdx)}
+                <div class="muted" style="margin-top:6px">Live: ${esc(d.actualWireBehavior)}</div>
+                ${renderAiReview(d.aiReview)}
+              </div>
+            `;
+            })
+            .join("")}
+        `
+        : "";
+
+    document.getElementById("drawerBody").innerHTML = `
+      <div style="margin-bottom:14px">
+        <span class="verb verb-${esc(op.method)}">${esc(op.method)}</span>
+        <code class="route-code">${esc(op.pathTemplate)}</code>
+      </div>
+      <div class="service-metrics" style="margin-bottom:16px">
+        <div class="mini-metric">
+          <div class="mini-metric-label">Execution Status</div>
+          <div class="mini-metric-val">${statusBadgeHtml(op.status)} ${op.lastHttpStatus ? `HTTP ${Number(op.lastHttpStatus)}` : ""}</div>
+        </div>
+        <div class="mini-metric">
+          <div class="mini-metric-label">Wire LRO State</div>
+          <div class="mini-metric-val">${op.observedLro?.detected ? `${Number(op.observedLro.pollCount) || 0} polls` : "Sync"}</div>
+          <div class="mini-metric-sub">${esc(op.observedLro?.pollingHeaderUsed || op.phase)}</div>
+        </div>
+      </div>
+      ${op.blockerReason ? `<div class="disc-card blocking" style="margin-bottom:14px"><strong>Blocker:</strong> ${esc(op.blockerReason)}</div>` : ""}
+      ${discHtml}
+      ${wireHtml}
+      <h4>Sanitized request and response payloads</h4>
+      ${payloadHtml}
+      <h4>Examples</h4>
+      ${exampleHtml}
+    `;
+
+    bindSourceRefSwitchers(document.getElementById("drawerBody"), drawerSnippetGroupMap);
+    showOperationDrawer();
+  }
+
+  function rememberDrawerView(trigger) {
+    const body = document.getElementById("drawerBody");
+    if (body.contains(trigger)) {
+      state.drawerHistory.push({
+        nodes: [...body.childNodes],
+        title: document.getElementById("drawerOpTitle").textContent,
+        service: document.getElementById("drawerServiceLabel").textContent,
+        scrollTop: body.scrollTop,
+        trigger,
+      });
+    } else {
+      state.lastDrawerTrigger = trigger;
+      state.drawerHistory.length = 0;
+    }
+  }
+
+  function openScenarioDrawer(serviceId, index, trigger) {
+    const svc = state.bundle.services.find((service) => service.serviceId === serviceId);
+    const scenario = svc?.scenarios?.[index];
+    if (!scenario) return;
+    rememberDrawerView(trigger);
+    document.getElementById("drawerServiceLabel").textContent = svc.providerNamespace + " (" + svc.apiVersion + ")";
+    document.getElementById("drawerOpTitle").textContent = scenario.name;
+    document.getElementById("drawerBody").innerHTML =
+      `<section class="scenario-card">${scenarioStatusBadge(scenario.status)}
+        ${scenarioStepsHtml(svc, getScenarioSteps(svc, scenario))}</section>`;
+    showOperationDrawer();
+  }
+
+  function showOperationDrawer() {
+    setBackgroundInert(true);
+    document.body.classList.add("drawer-open");
+    document.getElementById("drawerBackdrop").classList.remove("hidden");
+    document.getElementById("detailDrawer").classList.remove("hidden");
+    document.getElementById("backDrawerBtn").classList.toggle("hidden", !state.drawerHistory.length);
+    const closeBtn = document.getElementById("closeDrawerBtn");
+    if (closeBtn && typeof closeBtn.focus === "function") {
+      closeBtn.focus({ preventScroll: true });
+    }
+    document.getElementById("drawerBody").scrollTop = 0;
+  }
+
+  function closeDrawer() {
+    state.drawerHistory.length = 0;
+    document.getElementById("drawerBackdrop").classList.add("hidden");
+    document.getElementById("detailDrawer").classList.add("hidden");
+    setBackgroundInert(false);
+    document.body.classList.remove("drawer-open");
+    if (state.lastDrawerTrigger && typeof state.lastDrawerTrigger.focus === "function") {
+      state.lastDrawerTrigger.focus({ preventScroll: true });
+      state.lastDrawerTrigger = null;
+    }
+  }
+
+  function updateActiveTabVisibility() {
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-tab") === state.activeTab);
+      btn.setAttribute("aria-selected", String(btn.getAttribute("data-tab") === state.activeTab));
+    });
+    document.getElementById("tab-overview").classList.toggle("hidden", state.activeTab !== "overview");
+    document
+      .getElementById("tab-operations")
+      .classList.toggle("hidden", state.activeTab !== "operations");
+    document
+      .getElementById("tab-discrepancies")
+      .classList.toggle("hidden", state.activeTab !== "discrepancies");
+    document.getElementById("tab-scenarios").classList.toggle("hidden", state.activeTab !== "scenarios");
+
+    document
+      .getElementById("operationsFilters")
+      .classList.toggle("hidden", state.activeTab !== "operations");
+    document
+      .getElementById("discrepanciesFilters")
+      .classList.toggle("hidden", state.activeTab !== "discrepancies");
+  }
+
+  function renderAll() {
+    const scoped = getScopedServices();
+    renderServicesGrid();
+    renderOverview(scoped);
+    populateDiscrepancyRuleOptions(scoped);
+    renderOperationsTable(scoped);
+    renderDiscrepancies(scoped);
+    renderScenarios(scoped);
+    updateActiveTabVisibility();
+  }
+
+  async function bootstrap() {
+    try {
+      let data = window.__ARM_BLACKBOX_PORTAL_DATA__ || null;
+      if (!data) {
+        const resp = await fetch("./assets/portal-data.json");
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        data = await resp.json();
+      }
+
+      state.bundle = data;
+      const customEndpoints = [
+        ...new Set(
+          (data.services || [])
+            .map((s) => s.armBaseUrl)
+            .filter((u) => u && u.toLowerCase() !== "https://management.azure.com"),
+        ),
+      ];
+      document.getElementById("envPill").textContent =
+        customEndpoints.length === 1
+          ? `Target Endpoint: ${customEndpoints[0]}`
+          : customEndpoints.length > 1
+            ? `Custom / Canary Endpoints (${customEndpoints.length})`
+            : "Target Endpoint: https://management.azure.com";
+      document.getElementById("generatedAtLabel").textContent = `Report generated ${String(
+        data.generatedAt || "",
+      )
+        .replace("T", " ")
+        .slice(
+          0,
+          19,
+        )} UTC · Click any operation row to inspect wire exchanges & sanitized live examples`;
+
+      document.getElementById("loadingState").classList.add("hidden");
+      document.getElementById("dashboardContent").classList.remove("hidden");
+      renderAll();
+    } catch (err) {
+      document.getElementById("loadingState").innerHTML =
+        `<p style="color:#b91c1c">Failed to load local blackbox report: ${esc(err?.message || err)}</p>`;
+    }
+  }
+
+  document.getElementById("selectAllServicesBtn").addEventListener("click", () => {
+    state.selectedServiceId = "all";
+    resetPaginationPages();
+    renderAll();
+  });
+
+  document.querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeTab = btn.getAttribute("data-tab");
+      updateActiveTabVisibility();
+      scrollToReportTabs();
+    });
+  });
+
+  function scrollToReportTabs() {
+    const tabs = document.querySelector(".tabs-bar");
+    if (tabs.getBoundingClientRect().top < 0) {
+      tabs.scrollIntoView({ block: "start" });
+    }
+  }
+
+  for (const id of ["discrepanciesList", "drawerBody", "scenarioList"]) {
+    document.getElementById(id).addEventListener("click", (event) => {
+      const button = event.target.closest("[data-open-scenario]");
+      if (button) {
+        openScenarioDrawer(button.dataset.scenarioService, Number(button.dataset.openScenario), button);
+        return;
+      }
+      const step = event.target.closest("[data-scenario-operation]");
+      if (step) openOperationDrawer(
+        step.dataset.scenarioService, step.dataset.scenarioOperation, step, undefined,
+        step.dataset.scenarioProbe === undefined ? undefined : Number(step.dataset.scenarioProbe),
+      );
+    });
+  }
+
+  function showFilteredDetails(tab, filter) {
+    if (tab === "operations") {
+      document.getElementById("opSearchInput").value = "";
+      document.getElementById("opMethodFilter").value = "all";
+      document.getElementById("opStatusFilter").value = filter;
+    } else {
+      document.getElementById("discCategoryFilter").value = "all";
+      document.getElementById("discRuleFilter").value = "all";
+      document.getElementById("discSeverityFilter").value = filter;
+    }
+    state.activeTab = tab;
+    resetPaginationPages(tab);
+    renderAll();
+    document.querySelector(`.tab[data-tab="${tab}"]`).focus({ preventScroll: true });
+    scrollToReportTabs();
+  }
+
+  document.getElementById("overviewHighlights").addEventListener("click", (event) => {
+    const item = event.target.closest("[data-priority-operation]");
+    if (item) {
+      openOperationDrawer(
+        item.dataset.priorityService,
+        item.dataset.priorityOperation,
+        item,
+        item.dataset.priorityFinding === undefined ? undefined : Number(item.dataset.priorityFinding),
+      );
+      return;
+    }
+    const button = event.target.closest("[data-overview-tab]");
+    if (button) showFilteredDetails(button.dataset.overviewTab, button.dataset.overviewFilter);
+  });
+
+  const sortButtons = document.querySelectorAll("[data-op-sort]");
+  sortButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const key = button.dataset.opSort;
+      const descending = state.operationSort.key === key && !state.operationSort.descending;
+      state.operationSort = { key, descending };
+      sortButtons.forEach((other) => other.closest("th").removeAttribute("aria-sort"));
+      button.closest("th").setAttribute("aria-sort", descending ? "descending" : "ascending");
+      resetPaginationPages("operations");
+      renderOperationsTable(getScopedServices());
+    });
+  });
+
+  for (const id of [
+    "opSearchInput",
+    "opStatusFilter",
+    "opMethodFilter",
+    "discCategoryFilter",
+    "discRuleFilter",
+    "discSeverityFilter",
+  ]) {
+    document.getElementById(id).addEventListener("input", () => {
+      resetPaginationPages();
+      renderAll();
+    });
+    document.getElementById(id).addEventListener("change", () => {
+      resetPaginationPages();
+      renderAll();
+    });
+  }
+
+  document.getElementById("backDrawerBtn").addEventListener("click", () => {
+    const previous = state.drawerHistory.pop();
+    if (!previous) return;
+    const body = document.getElementById("drawerBody");
+    document.getElementById("drawerOpTitle").textContent = previous.title;
+    document.getElementById("drawerServiceLabel").textContent = previous.service;
+    body.replaceChildren(...previous.nodes);
+    document.getElementById("backDrawerBtn").classList.toggle("hidden", !state.drawerHistory.length);
+    body.scrollTop = previous.scrollTop;
+    previous.trigger.focus({ preventScroll: true });
+  });
+  document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+  document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", (ev) => {
+    const drawer = document.getElementById("detailDrawer");
+    if (!drawer || drawer.classList.contains("hidden")) {
+      return;
+    }
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      closeDrawer();
+      return;
+    }
+    if (ev.key === "Tab") {
+      const focusable = getDrawerFocusableElements();
+      if (focusable.length === 0) {
+        ev.preventDefault();
+        drawer.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (ev.shiftKey) {
+        if (active === first || !drawer.contains(active)) {
+          ev.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !drawer.contains(active)) {
+        ev.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  bootstrap();
+})();
+</script>
+
+  </body>
+</html>
