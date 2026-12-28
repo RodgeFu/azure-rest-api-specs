@@ -625,6 +625,15 @@ a:hover {
   margin-right: 0;
 }
 
+.operation-details-summary {
+  display: -webkit-box;
+  width: clamp(175px, 24vw, 340px);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
 .operation-route {
   display: block;
   max-width: clamp(150px, 30vw, 460px);

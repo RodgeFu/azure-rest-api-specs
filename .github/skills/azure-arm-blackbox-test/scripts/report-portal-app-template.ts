@@ -233,6 +233,27 @@ export const REPORT_PORTAL_APP_JS = `(function () {
     }).join("")}</dl>\`;
   }
 
+  const runStatusBadges = new Map([
+    ["planning", ["Planning", "neutral"]],
+    ["running", ["Running", "neutral"]],
+    ["reviewing", ["Reviewing", "warning"]],
+    ["completed", ["Completed", "passed"]],
+    ["incomplete", ["Incomplete", "warning"]],
+  ]);
+
+  function renderRunStatus(status) {
+    const badge = runStatusBadges.get(status?.phase);
+    if (!badge) return "Not recorded";
+    const [label, tone] = badge;
+    const remaining = status.remainingReview;
+    const detail = status.phase === "incomplete"
+      ? "Probe completion or cleanup not verified."
+      : remaining > 0
+        ? \`AI review: \${remaining} \${remaining === 1 ? "finding" : "findings"} remaining.\`
+        : "";
+    return \`<span class="badge badge-\${tone}"\${detail ? \` title="\${esc(detail)}"\` : ""}>\${label}</span>\`;
+  }
+
   function renderServicesGrid() {
     const grid = document.getElementById("servicesGrid");
     const allBtn = document.getElementById("selectAllServicesBtn");
@@ -305,6 +326,7 @@ export const REPORT_PORTAL_APP_JS = `(function () {
               <div class="mini-metric">
                 <div class="mini-metric-label">Run metrics</div>
                 <dl class="metric-counts">
+                  <div><dt>Status:</dt> <dd>\${renderRunStatus(svc.runStatus)}</dd></div>
                   <div><dt>\${durationLabel}:</dt> <dd>\${metricValue(metrics?.elapsedSeconds, " s", "Not recorded")}</dd></div>
                   <div><dt>Copilot tokens:</dt> <dd>\${metricValue(totalTokens, "", "Not recorded")}</dd></div>
                   <div><dt>\${hasRunStart ? "Run start" : "Report date"}:</dt> <dd>\${esc(runDateText)}</dd></div>
@@ -436,6 +458,34 @@ export const REPORT_PORTAL_APP_JS = `(function () {
     return Boolean(provider && provider.toLowerCase() !== service.providerNamespace.toLowerCase());
   }
 
+  function operationDetails(service, operation) {
+    const blocker = operation.blockerReason?.trim();
+    if (operation.status === "failed_service_error") {
+      const failedProbe = operation.sentRequests?.findLast((probe) => probe.succeeded === false);
+      const failedResponse = failedProbe?.responses?.findLast((response) => response.status >= 400);
+      const error = failedResponse?.body?.error;
+      const errorText = [error?.code, error?.message]
+        .filter((value) => typeof value === "string" && value.trim()).join(": ");
+      if (errorText) return \`HTTP \${failedResponse.status}: \${errorText}\`;
+      if (blocker) return blocker;
+      const status = failedResponse?.status ?? operation.lastHttpStatus;
+      return status >= 400 ? \`HTTP \${status} (no error detail recorded)\` : "No error detail recorded";
+    }
+    if (operation.status === "passed_with_mismatch") {
+      const findings = service.discrepancies.filter((finding) => finding.operationId === operation.operationId);
+      const first = findings[0];
+      if (!first) return "No discrepancy detail recorded";
+      const note = first.ruleId === "SCHEMA-RESPONSE-DRIFT" && first.actualWireBehavior
+        ? first.actualWireBehavior
+        : first.summary;
+      return findings.length > 1 ? \`\${note} (+\${findings.length - 1} more)\` : note;
+    }
+    if (operation.status === "skipped" || operation.status === "blocked") {
+      return blocker || "No reason recorded";
+    }
+    return blocker || "";
+  }
+
   function renderOperationsTable(services) {
     const search = document.getElementById("opSearchInput").value.trim().toLowerCase();
     const statusFilter = document.getElementById("opStatusFilter").value;
@@ -473,12 +523,13 @@ export const REPORT_PORTAL_APP_JS = `(function () {
     );
     if (rows.length === 0) {
       tbody.innerHTML =
-        '<tr><td colspan="6" class="muted">No operations match the active filters.</td></tr>';
+        '<tr><td colspan="7" class="muted">No operations match the active filters.</td></tr>';
       return;
     }
 
     tbody.innerHTML = pageMeta.pageItems
       .map(({ svc, op }) => {
+        const details = operationDetails(svc, op);
         const srcUrl = safeHttpsUrl(op.githubSourceUrl);
         const sourceCell = srcUrl
           ? \`<a href="\${esc(srcUrl)}" target="_blank" rel="noopener noreferrer" data-ext-link="1"><code>\${esc(op.sourceLabel)}</code></a>\`
@@ -495,6 +546,7 @@ export const REPORT_PORTAL_APP_JS = `(function () {
               \${isCrossProviderOperation(svc, op) ? '<span class="badge badge-neutral">External provider</span>' : ""}
               \${services.length > 1 ? \`<div class="muted">\${esc(svc.providerNamespace)} · \${esc(svc.apiVersion)}\${svc.dashboard?.runId ? " · " + esc(svc.dashboard.runId) : ""}</div>\` : ""}
             </td>
+            <td>\${details ? \`<span class="operation-details-summary" title="\${esc(details)}">\${esc(details)}</span>\` : '<span class="muted">-</span>'}</td>
             <td><span class="verb verb-\${esc(op.method)}">\${esc(op.method)}</span></td>
             <td><code class="route-code operation-route" title="\${esc(op.pathTemplate)}"><bdi dir="ltr">\${op.pathTemplate.split(/(\\{[^{}]+\\})/g).map((part, i) =>
               i % 2 ? \`<span class="route-parameter">\${esc(part)}</span>\` : esc(part)

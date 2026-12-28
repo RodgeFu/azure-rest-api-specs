@@ -126,6 +126,10 @@ export interface PortalServiceEntry {
   operations: PortalOperationEntry[];
   scenarios?: ReturnType<typeof resolveScenarioWorkflows>;
   dashboard?: ReturnType<typeof loadDashboardMetadata>;
+  runStatus?: {
+    phase: "planning" | "running" | "reviewing" | "completed" | "incomplete";
+    remainingReview?: number;
+  };
 }
 
 export interface PortalDataBundle {
@@ -640,7 +644,8 @@ function loadRefreshedPortalData(source: string, aiReviewFile?: string) {
   const bundle = readPortalData(source);
   const defaultReview = path.join(source, "discrepancy-review.json");
   const reviewFile = aiReviewFile ?? (fs.existsSync(defaultReview) ? defaultReview : undefined);
-  let reviewApplied = false;
+  let primaryService: PortalServiceEntry | undefined;
+  let remainingReview = 0;
   for (const service of bundle.services) {
     // Drop legacy coverage estimates without touching sanitized payload examples.
     Reflect.deleteProperty(service, "parameterCoverage");
@@ -657,8 +662,11 @@ function loadRefreshedPortalData(source: string, aiReviewFile?: string) {
       (service.dashboard?.runId === manifest.runId ||
         service.serviceId.endsWith(`::${String(manifest.runId)}`));
     if (matchesPrimary) {
+      if (primaryService)
+        throw new Error("Run manifest matches more than one service entry.");
+      primaryService = service;
+      remainingReview = service.discrepancies.length;
       if (reviewFile && typeof manifest.runId === "string") {
-        if (reviewApplied) throw new Error("AI review matches more than one service entry.");
         const annotations = applyDiscrepancyReview(
           reviewFile,
           manifest.runId,
@@ -666,10 +674,11 @@ function loadRefreshedPortalData(source: string, aiReviewFile?: string) {
         );
         for (const [index, finding] of service.discrepancies.entries()) {
           const annotation = annotations[index];
-          if (annotation) finding.aiReview = annotation;
-          else delete finding.aiReview;
+          if (annotation) {
+            finding.aiReview = annotation;
+            remainingReview--;
+          } else delete finding.aiReview;
         }
-        reviewApplied = true;
       }
       service.dashboard = loadDashboardMetadata({
         reviewDir: source,
@@ -689,8 +698,23 @@ function loadRefreshedPortalData(source: string, aiReviewFile?: string) {
       });
     }
   }
-  if (reviewFile && !reviewApplied)
+  if (reviewFile && !primaryService)
     throw new Error("AI review could not be matched to the run manifest.");
+  const cleanupComplete = (status: unknown) => status === "deleted" || status === "not_created";
+  const resultsComplete =
+    "pendingOperations" in manifest &&
+    manifest.pendingOperations === 0 &&
+    "cleanupStatus" in manifest &&
+    cleanupComplete(manifest.cleanupStatus) &&
+    (!("shardCleanupStatuses" in manifest) ||
+      (Array.isArray(manifest.shardCleanupStatuses) &&
+        manifest.shardCleanupStatuses.every(cleanupComplete)));
+  if (primaryService) {
+    primaryService.runStatus = {
+      phase: !resultsComplete ? "incomplete" : remainingReview > 0 ? "reviewing" : "completed",
+      remainingReview,
+    };
+  }
   Reflect.deleteProperty(bundle.portfolioSummary, "parameterCoverage");
   bundle.generatedAt = new Date().toISOString();
   return bundle;

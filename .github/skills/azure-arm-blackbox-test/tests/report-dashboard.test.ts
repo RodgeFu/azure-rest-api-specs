@@ -236,14 +236,18 @@ describe("offline report dashboard", () => {
   it("refreshes late metrics from sanitized data into a new file-safe multi-service preview", () => {
     const root = tempDir();
     const review = path.join(root, "review");
-    writeJson(path.join(review, "manifest.json"), {
+    const manifestFile = path.join(review, "manifest.json");
+    const manifest = {
       outcome: "finalized",
       runId: "current",
       providerNamespace: "Microsoft.Test",
       apiVersion: "2026-01-01",
       createdAt: "2026-02-02T00:00:00Z",
       finalizedAt: "2026-02-02T00:01:00Z",
-    });
+      cleanupStatus: "deleted",
+      pendingOperations: 0,
+    };
+    writeJson(manifestFile, manifest);
     const primary = service();
     const finding = {
       serviceId: primary.serviceId,
@@ -293,8 +297,14 @@ describe("offline report dashboard", () => {
     const first = refreshReviewHtml(review, path.join(root, "first"));
     expect(first.bundle.services[0].dashboard?.metrics.inputTokens).toBeNull();
     expect(first.bundle.services[0].discrepancies[0].aiReview).toBeUndefined();
+    expect(first.bundle.services[0].runStatus).toEqual({
+      phase: "reviewing",
+      remainingReview: 1,
+    });
+    expect(first.bundle.services[1].runStatus).toBeUndefined();
     const stablePage = publishLatestReviewHtml(review).htmlIndexPath;
     const withoutReview = fs.readFileSync(stablePage, "utf8");
+    expect(withoutReview).toContain('"phase": "reviewing"');
     const annotation = {
       disposition: "expected behavior",
       rationale: "The contract documents a write-only field.",
@@ -339,6 +349,7 @@ describe("offline report dashboard", () => {
     const second = refreshReviewHtml(review, path.join(root, "second"));
     expect(publishLatestReviewHtml(review).htmlIndexPath).toBe(stablePage);
     const withReview = fs.readFileSync(stablePage, "utf8");
+    expect(withReview).toContain('"phase": "completed"');
     expect(withReview).toContain(annotation.rationale);
     expect(withoutReview).not.toContain(annotation.rationale);
     expect(withReview).not.toContain('src="./assets/');
@@ -375,5 +386,29 @@ describe("offline report dashboard", () => {
     expect(
       refreshReviewHtml(review, path.join(root, "third")).bundle.services[0].dashboard?.metrics,
     ).toMatchObject({ elapsedSeconds: 55, inputTokens: 321, outputTokens: 12 });
+
+    for (const incomplete of [{ pendingOperations: 1 }, { shardCleanupStatuses: ["active"] }]) {
+      writeJson(manifestFile, { ...manifest, ...incomplete });
+      publishLatestReviewHtml(review);
+      const page = fs.readFileSync(stablePage, "utf8");
+      expect(page).toContain('"phase": "incomplete"');
+      expect(page).toContain(annotation.rationale);
+    }
+    writeJson(manifestFile, manifest);
+    const extraFinding = { ...finding, summary: "Another discrepancy." };
+    primary.discrepancies.push(extraFinding);
+    writeJson(dataFile, bundle);
+    publishLatestReviewHtml(review);
+    const partialReview = fs.readFileSync(stablePage, "utf8");
+    expect(partialReview).toContain('"phase": "reviewing"');
+    expect(partialReview).toContain('"remainingReview": 1');
+    expect(partialReview).toContain(annotation.rationale);
+
+    fs.unlinkSync(aiReview);
+    primary.discrepancies.length = 0;
+    writeJson(dataFile, bundle);
+    publishLatestReviewHtml(review);
+    const noFindings = fs.readFileSync(stablePage, "utf8");
+    expect(noFindings).toContain('"phase": "completed"');
   });
 });
