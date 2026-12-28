@@ -2,7 +2,8 @@ import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as http from "node:http";
 import * as path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { runInNewContext } from "node:vm";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   analyzeBehavioralDiscrepancies,
   classifyApiQualityCategory,
@@ -1413,8 +1414,32 @@ interface DeletedStores {
     const progressFile = path.join(nextReview, "progress.html");
     const initialProgress = fs.readFileSync(progressFile, "utf8");
     expect(initialProgress).toContain("Run in progress");
-    expect(initialProgress).toContain("Press <kbd>F5</kbd>");
     expect(initialProgress).toContain(`<strong>0 of ${nextLedger.executionOrder.length}</strong>`);
+    for (const html of [initialProgress, finalProgress]) {
+      const refreshScript = /<script id="dashboard-auto-refresh">([\s\S]*?)<\/script>/.exec(
+        html,
+      )?.[1];
+      if (!refreshScript) throw new Error("Dashboard is missing the auto-refresh script.");
+      let drawerOpen = false;
+      const document = {
+        hidden: false,
+        body: { classList: { contains: (name: string) => name === "drawer-open" && drawerOpen } },
+      };
+      const reload = vi.fn();
+      const setInterval = vi.fn<(tick: () => void, delay: number) => void>();
+      runInNewContext(refreshScript, { document, setInterval, window: { location: { reload } } });
+      expect(setInterval).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 60_000);
+      const [tick] = setInterval.mock.calls[0];
+      document.hidden = true;
+      tick();
+      document.hidden = false;
+      drawerOpen = true;
+      tick();
+      expect(reload).not.toHaveBeenCalled();
+      drawerOpen = false;
+      tick();
+      expect(reload).toHaveBeenCalledOnce();
+    }
     const operationId = nextLedger.executionOrder[0];
     updateLedgerAtomically(nextWorkDir, (current) => {
       current.coverage[operationId].attempts = 1;

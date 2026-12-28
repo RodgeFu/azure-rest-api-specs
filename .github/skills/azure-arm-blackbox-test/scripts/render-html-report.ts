@@ -17,7 +17,7 @@ import {
 } from "./ledger-store.ts";
 import type { BlackboxSummaryReport } from "./render-report.ts";
 import { loadDashboardMetadata } from "./report-dashboard.ts";
-import { PROGRESS_DASHBOARD_FILE } from "./render-progress.ts";
+import { DASHBOARD_AUTO_REFRESH, PROGRESS_DASHBOARD_FILE } from "./render-progress.ts";
 import { REPORT_PORTAL_APP_JS } from "./report-portal-app-template.ts";
 import type { resolveScenarioWorkflows } from "./scenario-workflows.ts";
 import { buildOperationSanitizeContext, sanitizePayload } from "./sanitize-example.ts";
@@ -534,17 +534,20 @@ function writeFinalDashboard(reviewDir: string, bundle: PortalDataBundle) {
   const css = fs.readFileSync(path.join(portalAssets, "styles.css"), "utf8");
   const inline = (script: string) =>
     `<script>${script.replace(/<\/script/gi, "<\\/script")}</script>`;
-  // Publish one complete page atomically so F5 cannot load mismatched data or assets.
+  // Publish one complete page atomically so reloads cannot load mismatched data or assets.
   const html = template
     .replace('<link rel="stylesheet" href="./assets/styles.css" />', () => `<style>${css}</style>`)
     .replace(
       '<p class="muted" id="generatedAtLabel"></p>',
-      '$&\n              <p class="muted">Press <kbd>F5</kbd> to see newly published results and AI review.</p>',
+      '$&\n              <p class="muted">This page reloads every minute while visible, except when a detail drawer is open.</p>',
     )
     .replace('<script src="./assets/portal-data.js"></script>', () =>
       inline(portalDataScript(bundle)),
     )
-    .replace('<script src="./assets/app.js"></script>', () => inline(REPORT_PORTAL_APP_JS));
+    .replace(
+      '<script src="./assets/app.js"></script>',
+      () => `${inline(REPORT_PORTAL_APP_JS)}\n    ${DASHBOARD_AUTO_REFRESH}`,
+    );
   const htmlIndexPath = path.join(reviewDir, PROGRESS_DASHBOARD_FILE);
   writeFileAtomicallySync(htmlIndexPath, html);
   return { htmlDir: reviewDir, htmlIndexPath };

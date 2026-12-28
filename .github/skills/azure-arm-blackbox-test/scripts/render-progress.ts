@@ -5,6 +5,14 @@ import type { CoverageLedger } from "./types.ts";
 
 export const PROGRESS_DASHBOARD_FILE = "progress.html";
 
+export const DASHBOARD_AUTO_REFRESH = `<script id="dashboard-auto-refresh">
+  setInterval(() => {
+    if (!document.hidden && !document.body.classList.contains("drawer-open")) {
+      window.location.reload();
+    }
+  }, 60000);
+</script>`;
+
 const styles = `
   :root { color-scheme: light; font-family: system-ui, sans-serif; color: #0f172a; background: #f1f5f9; }
   * { box-sizing: border-box; }
@@ -19,7 +27,6 @@ const styles = `
   .heading, .count { justify-content: space-between; }
   .state { padding: 5px 10px; border-radius: 999px; background: #fef3c7; color: #854d0e; font-weight: 650; }
   .metadata, .refresh, .note { margin-top: 12px; color: #334155; font-size: 14px; }
-  kbd { padding: 1px 5px; border: 1px solid #94a3b8; border-radius: 4px; }
   .count { margin-top: 25px; }
   .count strong { font-size: 25px; }
   .bar { display: flex; overflow: hidden; height: 14px; border-radius: 999px; margin-top: 10px; background: #e2e8f0; }
@@ -89,7 +96,7 @@ export function writeProgressDashboard(
         <p><strong>Snapshot captured:</strong> <time datetime="${captured}">${captured.slice(0, 19).replace("T", " ")} UTC</time></p>
         <p><strong>Elapsed since run start:</strong> ${elapsed}</p>
       </div>
-      <p class="refresh">Press <kbd>F5</kbd> to see the latest progress or final results once published. This is not a live timer.</p>
+      <p class="refresh">This page reloads every minute while visible to show the latest saved progress or final results.</p>
       <p class="refresh">${escapeHtml(options.status ?? "Ready for test commands.")}</p>
       <div class="count"><p><strong>${tested} of ${discovered}</strong> operations attempted</p><strong>${percent}</strong></div>
       <div class="bar" aria-hidden="true">${counts
@@ -99,6 +106,7 @@ export function writeProgressDashboard(
       <dl>${counts.map(({ label, tone, count }) => `<div class="${tone}"><dt>${label}</dt><dd>${count}</dd></div>`).join("")}</dl>
       <p class="note"><strong>Pending</strong> means no HTTP exchange was recorded for those operations as of this snapshot. They may be waiting or underway. <strong>Skipped</strong> means explicitly marked not to run.</p>
     </article></main>
+    ${DASHBOARD_AUTO_REFRESH}
   </body>
 </html>
 `,
