@@ -6,6 +6,7 @@ import { generateLiveExamples } from "./generate-examples.ts";
 import { loadAllProbeTraces, loadLedger } from "./ledger-store.ts";
 import { resolveScenarioWorkflows, validateScenarioWorkflows } from "./scenario-workflows.ts";
 import { buildSummaryReport } from "./render-report.ts";
+import { publishLatestReviewHtml } from "./render-html-report.ts";
 import { writeProgressDashboard } from "./render-progress.ts";
 import { buildOperationSanitizeContext, sanitizeStringValue } from "./sanitize-example.ts";
 import type { CoverageLedger } from "./types.ts";
@@ -575,9 +576,15 @@ async function finalizeUnlocked(workDir: string, runsDir?: string, scenarioPlanF
     fs.renameSync(temporary, path.join(reviewDir, name));
   };
   replaceSnapshot("dag.json");
-  if (mapping !== undefined || runsDir)
-    writeProgressDashboard(reviewDir, loadLedger(workDir), { finalized: true });
   replaceSnapshot("manifest.json");
+  try {
+    publishLatestReviewHtml(reviewDir);
+  } catch (error) {
+    throw new Error(
+      `Run artifacts are finalized at ${reviewDir}, but dashboard publication failed. Run refresh-review to retry: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  }
   fs.rmSync(stage, { recursive: true, force: true });
   return {
     reviewDir,

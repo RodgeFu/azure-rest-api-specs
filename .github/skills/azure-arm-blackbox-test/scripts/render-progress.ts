@@ -47,7 +47,7 @@ function escapeHtml(value: string): string {
 export function writeProgressDashboard(
   reviewDir: string,
   ledger: CoverageLedger,
-  options: { finalized?: boolean; status?: string; capturedAt?: Date } = {},
+  options: { status?: string; capturedAt?: Date } = {},
 ): string {
   const capturedAt = options.capturedAt ?? new Date();
   const seconds = Math.floor(
@@ -68,11 +68,6 @@ export function writeProgressDashboard(
     { label: "Attempted without a final outcome", tone: "other", count: attemptedOther },
     { label: "Other not run", tone: "other", count: notRun.other },
   ].filter(({ count }, index) => index < 4 || count > 0);
-  const state = options.finalized
-    ? outcomes.skipped || attemptedOther
-      ? "Run finalized · Partial coverage"
-      : "Run finalized"
-    : "Run in progress";
   const percent = discovered ? `${Math.round((tested / discovered) * 100)}%` : "—";
   const output = join(reviewDir, PROGRESS_DASHBOARD_FILE);
   writeFileAtomicallySync(
@@ -88,25 +83,21 @@ export function writeProgressDashboard(
   <body>
     <header><p>Azure ARM blackbox testing</p><h1>Run progress snapshot</h1></header>
     <main><article aria-labelledby="run">
-      <div class="heading"><h2 id="run">${escapeHtml(ledger.providerNamespace)}</h2><span class="state">${state}</span></div>
+      <div class="heading"><h2 id="run">${escapeHtml(ledger.providerNamespace)}</h2><span class="state">Run in progress</span></div>
       <div class="metadata">
         <p>Run <code>${escapeHtml(ledger.runId ?? "Not recorded")}</code> · API <code>${escapeHtml(ledger.apiVersion)}</code></p>
         <p><strong>Snapshot captured:</strong> <time datetime="${captured}">${captured.slice(0, 19).replace("T", " ")} UTC</time></p>
         <p><strong>Elapsed since run start:</strong> ${elapsed}</p>
       </div>
-      ${
-        options.finalized
-          ? '<p class="refresh"><a href="report-html/index.html">Open the final report</a></p>'
-          : `<p class="refresh">Press <kbd>F5</kbd> to refresh after a newer snapshot is saved. This is not a live timer.</p>
-           <p class="refresh">${escapeHtml(options.status ?? "Ready for test commands.")}</p>`
-      }
+      <p class="refresh">Press <kbd>F5</kbd> to see the latest progress or final results once published. This is not a live timer.</p>
+      <p class="refresh">${escapeHtml(options.status ?? "Ready for test commands.")}</p>
       <div class="count"><p><strong>${tested} of ${discovered}</strong> operations attempted</p><strong>${percent}</strong></div>
       <div class="bar" aria-hidden="true">${counts
         .filter(({ count }) => count > 0)
         .map(({ tone, count }) => `<span class="${tone}" style="--count:${count}"></span>`)
         .join("")}</div>
       <dl>${counts.map(({ label, tone, count }) => `<div class="${tone}"><dt>${label}</dt><dd>${count}</dd></div>`).join("")}</dl>
-      <p class="note"><strong>Pending</strong> means no HTTP exchange was recorded for those operations${options.finalized ? " before finalization." : " as of this snapshot. They may be waiting or underway."} <strong>Skipped</strong> means explicitly marked not to run.</p>
+      <p class="note"><strong>Pending</strong> means no HTTP exchange was recorded for those operations as of this snapshot. They may be waiting or underway. <strong>Skipped</strong> means explicitly marked not to run.</p>
     </article></main>
   </body>
 </html>

@@ -21,6 +21,8 @@ Verify that an existing ARM control-plane **TypeSpec** specification (`tspconfig
 
 ## End-to-End Workflow
 
+![ARM TypeSpec blackbox testing architecture](assets/arm-blackbox-architecture.svg)
+
 All CLI commands run from the repository root using Node 24's native TypeScript execution:
 
 ```bash
@@ -55,7 +57,7 @@ node .github/skills/azure-arm-blackbox-test/scripts/cli.ts <subcommand> [options
 
    Bundles are stored directly in `<runs-dir>/<provider-lowercase>/<api-version>/<UTC-creation-timestamp>-<run-id>/`. To reuse prior planning, pass `--baseline latest` to select the newest compatible finalized bundle in that provider/version with no pending operations and completed cleanup, or `--baseline <previous-run-review-dir>` for an explicit bundle. Review `<reviewDir>/baseline.json` for compatible prior scenarios and typed parameter templates: headers, identifiers, secrets, and other literal values must be supplied for the new run. Only examples with matching operation routes and successful current TypeSpec validation are reusable. Baseline evidence never changes current coverage or skips a live probe.
 
-   After structured discovery, share the returned `progressDashboardUrl` before starting fixtures or probes. This stable `progress.html` shows a capture timestamp, elapsed time since discovery started, and attempted counts with separate pending and skipped outcomes. Supervised commands save a new snapshot at command boundaries and as probe results are persisted. Press **F5** to read the latest saved snapshot; the page does not poll Azure or refresh itself. After finalization, the same page links to `report-html/index.html`. During sharded execution, the parent view includes results once they are merged.
+   After structured discovery, share the returned `progressDashboardUrl` before starting fixtures or probes. This stable `progress.html` shows the capture time, elapsed time, and operation outcomes while the run is in progress. Supervised commands publish newer snapshots at command boundaries and after probes; shard results appear once merged. Finalization publishes the full report at the same URL. Press **F5** to see the latest published view; the page does not poll Azure or refresh itself.
 
    For legacy manual use, omit `--runs-dir` and supply `--work-dir`; this preserves the existing manually managed workflow without a shared progress page.
 
@@ -240,7 +242,7 @@ node .github/skills/azure-arm-blackbox-test/scripts/cli.ts generate-examples \
      --work-dir <work-dir>
    ```
 
-3. Use the returned `reviewDir` to share the review bundle, not the work directory containing raw traces. The HTML report opens offline at `reviewDir/report-html/index.html`. The manifest records pending operations and cleanup state even when finalizing a partial run. A finalized bundle is never overwritten. If finalization is interrupted, preserve the private work directory and incomplete bundle; retry with the same `--work-dir`. Existing publication files must match or finalization stops rather than overwriting them. A stale `.review-finalize.lock` left by a terminated process must be removed manually only after confirming no finalization is running. Do not modify `.tsp` files.
+3. Use the returned `reviewDir` to share the review bundle, not the work directory containing raw traces. Open `reviewDir/progress.html` for the latest published offline view. The manifest records pending operations and cleanup state even when finalizing a partial run. Finalized test artifacts, including the canonical data under `report-html`, are not overwritten; only the dashboard view is republished. If finalization is interrupted, preserve the private work directory and incomplete bundle; retry with the same `--work-dir`. Existing publication files must match or finalization stops rather than overwriting them. A stale `.review-finalize.lock` left by a terminated process must be removed manually only after confirming no finalization is running. Do not modify `.tsp` files.
 
 ### Review dashboard and run metrics
 
@@ -248,7 +250,7 @@ Before sharing results, review every reported discrepancy against the [blackbox 
 
 To show those annotations on discrepancy cards, save sanitised `discrepancy-review.json` beside the run manifest, or pass a separate file via `refresh-review --ai-review <file>`. Use `schemaVersion: 1`, the finalized manifest's `runId`, and a `findings` array. Each entry must copy the exact `operationId`, `ruleId`, and `summary` from the sanitized portal data and include `disposition` (one of the three values above), `rationale`, an HTTPS `sourceUrl` without credentials or query parameters, and optionally `nextStep`. Review all text before saving; include no private identifiers, credentials, or raw payloads. Unknown or duplicate findings are rejected. Findings without an annotation show **Not yet reviewed**.
 
-Run `refresh-review` into a new directory after saving the annotations. It embeds them for offline use and preserves the original report, counts, and severity. Reloading an older HTML file alone does not pick up the review JSON.
+Run `refresh-review --review-dir <finalized-review-bundle>` after saving the annotations. It embeds them at the same dashboard URL for offline use, without changing the original test results, counts, or severity. Press F5 on that URL to see the publication; saving review JSON alone does not republish it.
 
 Run tiles show each category's count and percentage of its own total (operations or discrepancies). Select a count to open the corresponding filtered details for that run. When the total is zero, only counts are shown. The Run metrics tile shows elapsed time, total Copilot tokens when both counts are recorded, region, and run start to the minute in UTC. If the start is unavailable, the tile labels the fallback as the report date.
 
@@ -278,8 +280,7 @@ Reports embed data for offline `file://` use; the browser does **not** fetch lat
 
 ```bash
 node .github/skills/azure-arm-blackbox-test/scripts/cli.ts refresh-review \
-  --review-dir <finalized-review-bundle> \
-  --output-dir <new-directory-outside-the-bundle>
+  --review-dir <finalized-review-bundle>
 ```
 
-This bounded regeneration reads saved sanitized `report-html/assets/portal-data.json`, current metrics and manifest, and compatible sibling comparison artifacts. It needs no Azure access or raw traces, preserves multi-service views, and does not overwrite the original bundle or an existing output directory. Only the matching primary run receives newly read metrics; other services retain their own recorded metadata. The refreshed output is an HTML view, not a new complete review bundle.
+This bounded regeneration reads saved sanitized `report-html/assets/portal-data.json`, current metrics, manifest, optional AI review, and compatible sibling comparison artifacts. It needs no Azure access or raw traces. Only the matching primary run receives newly read metrics or annotations. Pass `--output-dir <new-directory-outside-the-bundle>` only if you need a separate offline export.

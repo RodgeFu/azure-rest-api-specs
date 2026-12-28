@@ -4,6 +4,7 @@ import * as path from "node:path";
 import { Script } from "node:vm";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  publishLatestReviewHtml,
   refreshReviewHtml,
   type PortalDataBundle,
   type PortalOperationEntry,
@@ -292,6 +293,8 @@ describe("offline report dashboard", () => {
     const first = refreshReviewHtml(review, path.join(root, "first"));
     expect(first.bundle.services[0].dashboard?.metrics.inputTokens).toBeNull();
     expect(first.bundle.services[0].discrepancies[0].aiReview).toBeUndefined();
+    const stablePage = publishLatestReviewHtml(review).htmlIndexPath;
+    const withoutReview = fs.readFileSync(stablePage, "utf8");
     const annotation = {
       disposition: "expected behavior",
       rationale: "The contract documents a write-only field.",
@@ -307,6 +310,8 @@ describe("offline report dashboard", () => {
     const aiReview = path.join(review, "discrepancy-review.json");
     writeJson(aiReview, { schemaVersion: 1, runId: "other", findings: [entry] });
     expect(() => refreshReviewHtml(review, path.join(root, "wrong-run"))).toThrow("run ID");
+    expect(() => publishLatestReviewHtml(review)).toThrow("run ID");
+    expect(fs.readFileSync(stablePage, "utf8")).toBe(withoutReview);
     writeJson(aiReview, {
       schemaVersion: 1,
       runId: "current",
@@ -332,6 +337,11 @@ describe("offline report dashboard", () => {
       accessToken: "DO_NOT_COPY_THIS",
     });
     const second = refreshReviewHtml(review, path.join(root, "second"));
+    expect(publishLatestReviewHtml(review).htmlIndexPath).toBe(stablePage);
+    const withReview = fs.readFileSync(stablePage, "utf8");
+    expect(withReview).toContain(annotation.rationale);
+    expect(withoutReview).not.toContain(annotation.rationale);
+    expect(withReview).not.toContain('src="./assets/');
     expect(second.bundle.services[0].discrepancies).toEqual([{ ...finding, aiReview: annotation }]);
     expect(second.bundle.services[0].discrepancySummary).toEqual(primary.discrepancySummary);
     expect(second.bundle.portfolioSummary.totalDiscrepancies).toBe(1);

@@ -9,9 +9,15 @@ import {
   sanitizeResponseBodyForStatus,
   type XMsExampleDocument,
 } from "./generate-examples.ts";
-import { GENERATED_EXAMPLES_DIRNAME, loadAllProbeTraces, loadLedger } from "./ledger-store.ts";
+import {
+  GENERATED_EXAMPLES_DIRNAME,
+  loadAllProbeTraces,
+  loadLedger,
+  writeFileAtomicallySync,
+} from "./ledger-store.ts";
 import type { BlackboxSummaryReport } from "./render-report.ts";
 import { loadDashboardMetadata } from "./report-dashboard.ts";
+import { PROGRESS_DASHBOARD_FILE } from "./render-progress.ts";
 import { REPORT_PORTAL_APP_JS } from "./report-portal-app-template.ts";
 import type { resolveScenarioWorkflows } from "./scenario-workflows.ts";
 import { buildOperationSanitizeContext, sanitizePayload } from "./sanitize-example.ts";
@@ -517,21 +523,43 @@ export function renderLocalHtmlReportBundle(options: {
   return writePortalBundle(htmlDir, bundle);
 }
 
+const portalAssets = path.resolve(import.meta.dirname, "../assets/report-portal");
+
+function portalDataScript(bundle: PortalDataBundle): string {
+  return `window.__ARM_BLACKBOX_PORTAL_DATA__ = ${serializeSafeJsonForInlineScript(bundle)};\n`;
+}
+
+function writeFinalDashboard(reviewDir: string, bundle: PortalDataBundle) {
+  const template = fs.readFileSync(path.join(portalAssets, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(portalAssets, "styles.css"), "utf8");
+  const inline = (script: string) =>
+    `<script>${script.replace(/<\/script/gi, "<\\/script")}</script>`;
+  // Publish one complete page atomically so F5 cannot load mismatched data or assets.
+  const html = template
+    .replace('<link rel="stylesheet" href="./assets/styles.css" />', () => `<style>${css}</style>`)
+    .replace(
+      '<p class="muted" id="generatedAtLabel"></p>',
+      '$&\n              <p class="muted">Press <kbd>F5</kbd> to see newly published results and AI review.</p>',
+    )
+    .replace('<script src="./assets/portal-data.js"></script>', () =>
+      inline(portalDataScript(bundle)),
+    )
+    .replace('<script src="./assets/app.js"></script>', () => inline(REPORT_PORTAL_APP_JS));
+  const htmlIndexPath = path.join(reviewDir, PROGRESS_DASHBOARD_FILE);
+  writeFileAtomicallySync(htmlIndexPath, html);
+  return { htmlDir: reviewDir, htmlIndexPath };
+}
+
 function writePortalBundle(htmlDir: string, bundle: PortalDataBundle) {
   const assetsOutDir = path.join(htmlDir, "assets");
   fs.mkdirSync(assetsOutDir, { recursive: true });
-  const staticAssetsRoot = path.resolve(import.meta.dirname, "../assets/report-portal");
-  fs.copyFileSync(path.join(staticAssetsRoot, "index.html"), path.join(htmlDir, "index.html"));
-  fs.copyFileSync(path.join(staticAssetsRoot, "styles.css"), path.join(assetsOutDir, "styles.css"));
+  fs.copyFileSync(path.join(portalAssets, "index.html"), path.join(htmlDir, "index.html"));
+  fs.copyFileSync(path.join(portalAssets, "styles.css"), path.join(assetsOutDir, "styles.css"));
   fs.writeFileSync(path.join(assetsOutDir, "app.js"), REPORT_PORTAL_APP_JS, "utf8");
   const dataJsonPath = path.join(assetsOutDir, "portal-data.json");
   const dataJsPath = path.join(assetsOutDir, "portal-data.js");
   fs.writeFileSync(dataJsonPath, `${JSON.stringify(bundle, null, 2)}\n`, "utf8");
-  fs.writeFileSync(
-    dataJsPath,
-    `window.__ARM_BLACKBOX_PORTAL_DATA__ = ${serializeSafeJsonForInlineScript(bundle)};\n`,
-    "utf8",
-  );
+  fs.writeFileSync(dataJsPath, portalDataScript(bundle), "utf8");
 
   return {
     htmlDir,
@@ -557,17 +585,23 @@ export function refreshReviewHtml(reviewDir: string, outputDir: string, aiReview
   ) {
     throw new Error("Report refresh output must be outside the original review bundle.");
   }
-  const manifest: unknown = JSON.parse(fs.readFileSync(path.join(source, "manifest.json"), "utf8"));
-  if (
-    !manifest ||
-    typeof manifest !== "object" ||
-    !("outcome" in manifest) ||
-    manifest.outcome !== "finalized"
-  ) {
-    throw new Error("Report refresh requires a finalized review bundle.");
-  }
+  const bundle = loadRefreshedPortalData(source, aiReviewFile);
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.mkdirSync(output);
+  return writePortalBundle(output, bundle);
+}
+
+export function publishLatestReviewHtml(reviewDir: string, aiReviewFile?: string) {
+  const source = fs.realpathSync(reviewDir);
+  return writeFinalDashboard(source, loadRefreshedPortalData(source, aiReviewFile));
+}
+
+function readPortalData(source: string): PortalDataBundle {
   const parsed: unknown = JSON.parse(
-    fs.readFileSync(path.join(source, "report-html", "assets", "portal-data.json"), "utf8"),
+    fs.readFileSync(
+      path.join(source, LOCAL_HTML_REPORT_DIRNAME, "assets", "portal-data.json"),
+      "utf8",
+    ),
   );
   if (
     !parsed ||
@@ -587,7 +621,20 @@ export function refreshReviewHtml(reviewDir: string, outputDir: string, aiReview
   ) {
     throw new Error("Invalid sanitized report portal data.");
   }
-  const bundle = parsed as PortalDataBundle;
+  return parsed as PortalDataBundle;
+}
+
+function loadRefreshedPortalData(source: string, aiReviewFile?: string) {
+  const manifest: unknown = JSON.parse(fs.readFileSync(path.join(source, "manifest.json"), "utf8"));
+  if (
+    !manifest ||
+    typeof manifest !== "object" ||
+    !("outcome" in manifest) ||
+    manifest.outcome !== "finalized"
+  ) {
+    throw new Error("Report refresh requires a finalized review bundle.");
+  }
+  const bundle = readPortalData(source);
   const defaultReview = path.join(source, "discrepancy-review.json");
   const reviewFile = aiReviewFile ?? (fs.existsSync(defaultReview) ? defaultReview : undefined);
   let reviewApplied = false;
@@ -638,12 +685,10 @@ export function refreshReviewHtml(reviewDir: string, outputDir: string, aiReview
         findings: service.discrepancies,
       });
     }
-    if (reviewFile && !reviewApplied)
-      throw new Error("AI review could not be matched to the run manifest.");
   }
+  if (reviewFile && !reviewApplied)
+    throw new Error("AI review could not be matched to the run manifest.");
   Reflect.deleteProperty(bundle.portfolioSummary, "parameterCoverage");
   bundle.generatedAt = new Date().toISOString();
-  fs.mkdirSync(path.dirname(output), { recursive: true });
-  fs.mkdirSync(output);
-  return writePortalBundle(output, bundle);
+  return bundle;
 }

@@ -1357,7 +1357,9 @@ interface DeletedStores {
     const bundle = await finalizeRunArtifacts(workDir, runsDir);
     const finalProgressFile = path.join(bundle.reviewDir, "progress.html");
     const finalProgress = fs.readFileSync(finalProgressFile, "utf8");
-    expect(finalProgress).toContain('href="report-html/index.html"');
+    expect(finalProgress).toContain("window.__ARM_BLACKBOX_PORTAL_DATA__ =");
+    expect(finalProgress).not.toContain("Run progress snapshot");
+    expect(finalProgress).not.toContain('<script src="./assets/');
     updateRunProgress(workDir, "Stale worker update.");
     expect(fs.readFileSync(finalProgressFile, "utf8")).toBe(finalProgress);
     expect(path.relative(runsDir, bundle.reviewDir).split(path.sep).slice(0, 2)).toEqual([

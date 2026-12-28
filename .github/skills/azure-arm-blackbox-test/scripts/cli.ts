@@ -16,7 +16,7 @@ import {
 } from "./manage-rg.ts";
 import { discoverSpecInventory, partitionLedgerIntoShards } from "./plan-inventory.ts";
 import { buildSummaryReport } from "./render-report.ts";
-import { refreshReviewHtml } from "./render-html-report.ts";
+import { publishLatestReviewHtml, refreshReviewHtml } from "./render-html-report.ts";
 import { PROGRESS_DASHBOARD_FILE } from "./render-progress.ts";
 import { pathToFileURL } from "node:url";
 import {
@@ -50,7 +50,7 @@ export async function runCli(argv: string[]): Promise<void> {
         "  generate-examples  Generate sanitized real-life TypeSpec example JSON files and validate against TypeSpec",
         "  report             Render blackbox-report.json, blackbox-report.md, and interactive local report-html/index.html",
         "  finalize           Persist a review bundle with reports, DAG, examples, and payload templates",
-        "  refresh-review     Render a new offline HTML view from a finalized bundle, metrics, and optional AI review",
+        "  refresh-review     Update the run's dashboard, or export a separate HTML view with --output-dir",
       ].join("\n"),
     );
     return;
@@ -708,14 +708,12 @@ export async function runCli(argv: string[]): Promise<void> {
         "ai-review": { type: "string" },
       },
     });
-    if (!values["review-dir"] || !values["output-dir"]) {
-      throw new Error("refresh-review requires --review-dir <bundle> --output-dir <new-directory>");
+    if (!values["review-dir"]) {
+      throw new Error("refresh-review requires --review-dir <bundle>");
     }
-    const result = refreshReviewHtml(
-      values["review-dir"],
-      values["output-dir"],
-      values["ai-review"],
-    );
+    const result = values["output-dir"]
+      ? refreshReviewHtml(values["review-dir"], values["output-dir"], values["ai-review"])
+      : publishLatestReviewHtml(values["review-dir"], values["ai-review"]);
     console.log(
       JSON.stringify({ htmlDir: result.htmlDir, htmlIndexPath: result.htmlIndexPath }, null, 2),
     );
