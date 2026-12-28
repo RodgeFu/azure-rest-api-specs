@@ -76,6 +76,10 @@ function nonnegative(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 }
 
+function tokenCount(value: unknown): number | null {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
 function timestamp(value: unknown): string | null {
   return typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : null;
 }
@@ -95,8 +99,10 @@ export function readRunMetrics(
     intervalStart && intervalEnd && Date.parse(intervalEnd) >= Date.parse(intervalStart)
       ? (Date.parse(intervalEnd) - Date.parse(intervalStart)) / 1000
       : null;
-  const inputTokens = nonnegative(metrics?.modelInputTokens);
-  const outputTokens = nonnegative(metrics?.modelOutputTokens);
+  const inputTokens = tokenCount(metrics?.modelInputTokens);
+  const outputTokens = tokenCount(metrics?.modelOutputTokens);
+  const cacheReadTokens = tokenCount(metrics?.modelCacheReadTokens);
+  const hasTokenCounts = inputTokens !== null || outputTokens !== null || cacheReadTokens !== null;
   return {
     elapsedSeconds: recordedSeconds ?? derivedSeconds,
     startUtc: intervalStart,
@@ -113,9 +119,17 @@ export function readRunMetrics(
         : null,
     inputTokens,
     outputTokens,
+    cacheReadTokens,
+    tokenMeasurementScope:
+      typeof metrics?.tokenMeasurementScope === "string"
+        ? sanitizeStringValue(metrics.tokenMeasurementScope, {})
+        : null,
+    tokenMeasurementPartial:
+      hasTokenCounts &&
+      (metrics?.tokenMeasurementPartial === true || inputTokens === null || outputTokens === null),
     tokenProvenance:
-      inputTokens !== null || outputTokens !== null
-        ? "metrics.json: modelInputTokens / modelOutputTokens (run-attributed producer values)"
+      hasTokenCounts
+        ? "metrics.json: run-attributed Copilot usage"
         : "Unavailable: no run-attributed Copilot token counts recorded.",
     tokenMeasurementReason:
       typeof metrics?.tokenMeasurementReason === "string"

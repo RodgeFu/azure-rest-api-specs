@@ -258,9 +258,11 @@ The HTML homepage lists each run's operations by All, Passed, Failed, and Skippe
 
 Reports display finding severities as Error, Warning, and Info. Error is the display label for legacy `blocking` findings; it indicates a significant contract mismatch, not a failed probe or a test or merge gate. JSON severity values remain unchanged for compatibility. The portal JSON retains timing provenance, token breakdown, and comparison metadata. Comparison prefers the selected baseline run ID, otherwise the most recent older finalized immediate sibling with the same provider and API version. A missing selected baseline is not silently substituted. Comparisons describe changes in operation scope, outcomes, and finding counts; they do not track individual issue resolution or credit baseline evidence as live coverage.
 
-The operations table's **Details** column summarizes recorded service errors, blockers, skip reasons, and contract mismatches. Open an operation to review the full sanitized request and response payloads, including failed probes. The details panel also lists TypeSpec references (candidates, not proof of use) and examples generated from live responses. If a probe has recorded responses but no generated example, it shows an explicitly unvalidated draft built from that probe; drafts do not count as generated examples or qualify for promotion. Refreshing an older HTML bundle cannot recover evidence that was not recorded in its saved report data.
+The operations table's **Details** column summarizes recorded service errors, blockers, skip reasons, and contract mismatches. Select the column header to sort by that text, or use the operation search box to find matching details. Open an operation to review the full sanitized request and response payloads, including failed probes. The details panel also lists TypeSpec references (candidates, not proof of use) and examples generated from live responses. If a probe has recorded responses but no generated example, it shows an explicitly unvalidated draft built from that probe; drafts do not count as generated examples or qualify for promotion. Refreshing an older HTML bundle cannot recover evidence that was not recorded in its saved report data.
 
-Optionally write `metrics.json` in the private work directory before finalization, or in the review bundle for a later HTML refresh:
+For agent-run tests, record Copilot token usage by default. Before discovery, capture a run-scoped usage checkpoint when the host exposes one, or identify the run's dedicated session or per-turn records. After AI review, collect the attributable input and output counts and cache-read counts when available. Prefer explicit run attribution or wholly run-specific turns; never use whole-session totals from a mixed session or a time window that includes unrelated work. If only some phases or counts are attributable, record that subset, set `tokenMeasurementPartial: true`, and describe what's included and excluded. If no counts are available, keep them null and record the reason. This is an agent step: the blackbox CLI does not see the host's Copilot usage, and ARM calls themselves do not consume Copilot tokens.
+
+Write `metrics.json` in the private work directory before finalization if metrics are already available. After review, write the updated metrics in the review bundle (preserving any existing timing values) before publishing with `refresh-review`:
 
 ```json
 {
@@ -270,13 +272,16 @@ Optionally write `metrics.json` in the private work directory before finalizatio
   "measurementScope": "Describe what the measured interval includes.",
   "modelInputTokens": null,
   "modelOutputTokens": null,
+  "modelCacheReadTokens": null,
+  "tokenMeasurementScope": "Describe the attributable Copilot work and its source.",
+  "tokenMeasurementPartial": false,
   "tokenMeasurementReason": "No defensible run-attributed Copilot token measurement available."
 }
 ```
 
-Only these allowlisted fields are read for the dashboard; keep all text sanitized and never include Azure bearer tokens, credentials, or security-domain material. Record token counts only with a defensible run-attributed measurement, not an unrelated session total. Missing/invalid counts remain unavailable, never zero. Without measured elapsed seconds, a valid timestamp interval is shown with its source and explicitly labeled as derived, not measured execution time.
+Only these allowlisted fields are read for the dashboard; keep all text sanitized and never include Azure bearer tokens, credentials, or security-domain material. The dashboard sums input and output; it shows cache reads separately without adding them again. Missing or invalid counts remain unavailable, never zero. Without measured elapsed seconds, a valid timestamp interval is shown with its source and explicitly labeled as derived, not measured execution time.
 
-Reports embed data for offline `file://` use; the browser does **not** fetch late metrics from disk. To pick up metrics written after finalization or refresh an older sanitized report, generate a separate new HTML directory:
+Reports embed data for offline `file://` use; the browser does **not** fetch late metrics from disk. To pick up metrics written after finalization, republish the dashboard at the same URL:
 
 ```bash
 node .github/skills/azure-arm-blackbox-test/scripts/cli.ts refresh-review \

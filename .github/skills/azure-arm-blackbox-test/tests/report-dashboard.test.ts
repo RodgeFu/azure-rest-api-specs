@@ -131,6 +131,7 @@ describe("offline report dashboard", () => {
       elapsedSeconds: null,
       inputTokens: null,
       outputTokens: null,
+      tokenMeasurementPartial: false,
     });
     const interval = readRunMetrics(undefined, {
       createdAt: "2026-01-01T00:00:00Z",
@@ -153,24 +154,31 @@ describe("offline report dashboard", () => {
       inputTokens: 100,
       outputTokens: null,
       measurementScope: "Lifecycle only",
+      tokenMeasurementPartial: true,
     });
     expect(measured.elapsedProvenance).toContain("metrics.json");
     expect(
-      readRunMetrics({ modelInputTokens: -1, modelOutputTokens: "0" }, undefined),
+      readRunMetrics(
+        { modelInputTokens: -1, modelOutputTokens: "0", modelCacheReadTokens: 1.5 },
+        undefined,
+      ),
     ).toMatchObject({
       inputTokens: null,
       outputTokens: null,
+      cacheReadTokens: null,
     });
     expect(
       readRunMetrics(
         {
           measurementScope: "AccountKey=private-value;",
+          tokenMeasurementScope: "AccountKey=private-value;",
           tokenMeasurementReason: "https://example.test/?sig=private-value",
         },
         undefined,
       ),
     ).toMatchObject({
       measurementScope: "AccountKey=<redacted>;",
+      tokenMeasurementScope: "AccountKey=<redacted>;",
       tokenMeasurementReason: "https://example.test/?sig=<redacted>",
     });
   });
@@ -344,6 +352,9 @@ describe("offline report dashboard", () => {
       wallClockElapsedSeconds: 55,
       modelInputTokens: 321,
       modelOutputTokens: 12,
+      modelCacheReadTokens: 123,
+      tokenMeasurementScope: "Discovery only",
+      tokenMeasurementPartial: true,
       accessToken: "DO_NOT_COPY_THIS",
     });
     const second = refreshReviewHtml(review, path.join(root, "second"));
@@ -359,7 +370,14 @@ describe("offline report dashboard", () => {
     expect(second.bundle.services.length).toBe(2);
     expect(second.bundle.services[0].dashboard).toMatchObject({
       outcomes: { tested: 1, failed: 1 },
-      metrics: { elapsedSeconds: 55, inputTokens: 321, outputTokens: 12 },
+      metrics: {
+        elapsedSeconds: 55,
+        inputTokens: 321,
+        outputTokens: 12,
+        cacheReadTokens: 123,
+        tokenMeasurementScope: "Discovery only",
+        tokenMeasurementPartial: true,
+      },
     });
     expect(second.bundle.services[1].dashboard?.metrics.inputTokens).toBeNull();
     expect(second.bundle.services[0].apiCoverage.testedOperations).toBe(0);

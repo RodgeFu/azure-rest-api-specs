@@ -290,10 +290,6 @@ export const REPORT_PORTAL_APP_JS = `(function () {
         const durationLabel = metrics?.elapsedProvenance?.startsWith("Derived")
           ? "Derived interval"
           : "Elapsed time";
-        const totalTokens =
-          typeof metrics?.inputTokens === "number" && typeof metrics?.outputTokens === "number"
-            ? metrics.inputTokens + metrics.outputTokens
-            : null;
         const specUrl = safeHttpsUrl(svc.githubSpecUrl);
         const specHtml = specUrl
           ? \`<a href="\${esc(specUrl)}" target="_blank" rel="noopener noreferrer" data-ext-link="1">\${esc(svc.specRelativeDir)} ↗</a>\`
@@ -328,7 +324,7 @@ export const REPORT_PORTAL_APP_JS = `(function () {
                 <dl class="metric-counts">
                   <div><dt>Status:</dt> <dd>\${renderRunStatus(svc.runStatus)}</dd></div>
                   <div><dt>\${durationLabel}:</dt> <dd>\${metricValue(metrics?.elapsedSeconds, " s", "Not recorded")}</dd></div>
-                  <div><dt>Copilot tokens:</dt> <dd>\${metricValue(totalTokens, "", "Not recorded")}</dd></div>
+                  \${renderTokenMetric(metrics)}
                   <div><dt>\${hasRunStart ? "Run start" : "Report date"}:</dt> <dd>\${esc(runDateText)}</dd></div>
                   <div><dt>Region:</dt> <dd>\${esc(svc.region || "Not recorded")}</dd></div>
                 </dl>
@@ -380,6 +376,28 @@ export const REPORT_PORTAL_APP_JS = `(function () {
     return typeof value === "number" && Number.isFinite(value)
       ? esc(value.toLocaleString(undefined, { maximumFractionDigits: 3 })) + (unit || "")
       : unavailable;
+  }
+
+  function renderTokenMetric(metrics) {
+    const { inputTokens, outputTokens, cacheReadTokens, tokenMeasurementPartial,
+      tokenMeasurementScope, tokenMeasurementReason } = metrics ?? {};
+    const hasInput = Number.isFinite(inputTokens);
+    const hasOutput = Number.isFinite(outputTokens);
+    const hasCacheReads = Number.isFinite(cacheReadTokens);
+    const hasCounts = hasInput || hasOutput || hasCacheReads;
+    const isPartial = hasCounts && (tokenMeasurementPartial || !hasInput || !hasOutput);
+    const value = hasInput && hasOutput ? metricValue(inputTokens + outputTokens)
+      : hasInput ? metricValue(inputTokens, " input")
+      : hasOutput ? metricValue(outputTokens, " output")
+      : hasCacheReads ? metricValue(cacheReadTokens, " cache reads")
+      : "Not recorded";
+    const detail = [
+      tokenMeasurementScope,
+      hasCacheReads ? "Cache reads: " + cacheReadTokens.toLocaleString() : "",
+      tokenMeasurementReason,
+    ].filter(Boolean).join(" ");
+    return \`<div><dt>Copilot tokens\${isPartial ? " (partial)" : ""}:</dt>
+      <dd\${detail ? \` title="\${esc(detail)}"\` : ""}>\${value}</dd></div>\`;
   }
 
   function matchesOperationStatus(operation, filter) {
@@ -496,21 +514,24 @@ export const REPORT_PORTAL_APP_JS = `(function () {
       for (const op of svc.operations) {
         if (!matchesOperationStatus(op, statusFilter)) continue;
         if (methodFilter !== "all" && op.method !== methodFilter) continue;
+        const details = operationDetails(svc, op);
         if (search) {
           const hay =
-            \`\${svc.providerNamespace} \${op.operationId} \${op.pathTemplate} \${op.sourceLabel || ""} \${op.resourceType}\`.toLowerCase();
+            \`\${svc.providerNamespace} \${op.operationId} \${op.pathTemplate} \${op.sourceLabel || ""} \${op.resourceType} \${details}\`.toLowerCase();
           if (!hay.includes(search)) continue;
         }
-        rows.push({ svc, op });
+        rows.push({ svc, op, details });
       }
     }
 
     const { key, descending } = state.operationSort;
     if (key) {
-      rows.sort(({ op: a }, { op: b }) => {
+      rows.sort(({ op: a, details: detailsA }, { op: b, details: detailsB }) => {
+        const left = key === "details" ? detailsA : a[key];
+        const right = key === "details" ? detailsB : b[key];
         const order = key === "discrepancyCount"
-          ? (a[key] ?? 0) - (b[key] ?? 0)
-          : String(a[key] ?? "").localeCompare(String(b[key] ?? ""), undefined, { numeric: true });
+          ? (left ?? 0) - (right ?? 0)
+          : String(left ?? "").localeCompare(String(right ?? ""), undefined, { numeric: true });
         return descending ? -order : order;
       });
     }
@@ -528,8 +549,7 @@ export const REPORT_PORTAL_APP_JS = `(function () {
     }
 
     tbody.innerHTML = pageMeta.pageItems
-      .map(({ svc, op }) => {
-        const details = operationDetails(svc, op);
+      .map(({ svc, op, details }) => {
         const srcUrl = safeHttpsUrl(op.githubSourceUrl);
         const sourceCell = srcUrl
           ? \`<a href="\${esc(srcUrl)}" target="_blank" rel="noopener noreferrer" data-ext-link="1"><code>\${esc(op.sourceLabel)}</code></a>\`
