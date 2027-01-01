@@ -2482,6 +2482,7 @@ interface PrivateConns {
         d.ruleId === DISCREPANCY_RULES.SCHEMA_RESPONSE_DRIFT,
     );
     expect(listSchemaDisc?.evidence?.statusCode).toBe(200);
+    expect(listSchemaDisc?.severity).toBe("blocking");
     expect(listSchemaDisc?.relatedLocations?.some((r) => r.role === "property")).toBe(true);
     expect(listSchemaDisc?.relatedLocations?.every((r) => (r.snippet?.lines.length ?? 0) > 0)).toBe(
       true,
@@ -3396,6 +3397,12 @@ interface KvItems {
       requestSchemaErrors: [],
       responseSchemaErrors: [],
     });
+    expect(err400Discrepancies).toContainEqual(
+      expect.objectContaining({
+        ruleId: DISCREPANCY_RULES.SCHEMA_REQUEST_REJECTED,
+        severity: "blocking",
+      }),
+    );
     expect(JSON.stringify(err400Discrepancies)).not.toContain("RAW_400_SECRET_PROOF_987");
     expect(JSON.stringify(err400Discrepancies)).toContain("<redacted>");
 

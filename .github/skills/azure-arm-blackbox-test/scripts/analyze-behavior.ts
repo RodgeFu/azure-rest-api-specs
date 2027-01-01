@@ -439,7 +439,7 @@ export function analyzeBehavioralDiscrepancies(
             );
     discrepancies.push({
       ruleId: DISCREPANCY_RULES.SCHEMA_REQUEST_REJECTED,
-      severity: "warning",
+      severity: "blocking",
       operationId: contract.operationId,
       sourceLocation: contract.sourceLocation,
       summary: `Request payload satisfied the TypeSpec request model (0 request schema errors), but live service rejected it with HTTP 400.`,
@@ -492,7 +492,7 @@ export function analyzeBehavioralDiscrepancies(
 
     discrepancies.push({
       ruleId: DISCREPANCY_RULES.SCHEMA_RESPONSE_DRIFT,
-      severity: "warning",
+      severity: "blocking",
       operationId: contract.operationId,
       sourceLocation: contract.sourceLocation,
       ...(schemaRefs.length > 0 ? { relatedLocations: schemaRefs } : {}),
@@ -519,7 +519,7 @@ export function analyzeBehavioralDiscrepancies(
   ) {
     discrepancies.push({
       ruleId: DISCREPANCY_RULES.SCHEMA_RESPONSE_DRIFT,
-      severity: "warning",
+      severity: "blocking",
       operationId: contract.operationId,
       sourceLocation: contract.sourceLocation,
       summary: `Live HTTP ${initialStatus} response on ${contract.operationId} returned a JSON body, but TypeSpec declares no response body for ${initialStatus}.`,
